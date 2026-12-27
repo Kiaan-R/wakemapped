@@ -191,6 +191,20 @@
 <!-- Who has seen this: unhide this block only when each line is true.
 <section hidden id="adoption"><h2>Who has seen it</h2><p>List staff who have replied or used the tool, with dates, and any press, with links.</p></section> -->
 
+<h2 id="home-prices">Do buyers pay for safer streets?</h2>
+<p>I am testing whether homes on streets the model scores as riskier sell for less. I compare homes within the same county neighborhood and account for size, age, lot size and when they sold. The sales are single-family homes from Wake County's list of reviewed sales over the past 24 months.</p>
+<div id="hp-results"><p><b>No result yet.</b> I will post what I find here, including if I find no difference.</p></div>
+<p>Any difference would be a link and could not show cause. Busy roads are also louder, and I do not measure noise.</p>
+<script src="data/home-price.js" onerror="this.remove()"></script>
+<script>
+(function(){ const h = window.HOME_PRICE; if (!h) return;
+  const f = v => (v > 0 ? '+' : '') + v.toFixed(2) + '%';
+  document.getElementById('hp-results').innerHTML = (h.rows.every(r => r.low <= 0 && r.high >= 0) ? '<p><b>So far I find no clear price difference.</b> Every range below includes zero. That does not prove buyers ignore street safety. A small effect, or one my street-by-street matching misses, could still exist.</p>' : '') + '<p>Price difference for each 10 points of street risk, run ' + h.run + '. The median sale was $' + h.median_price.toLocaleString() + '.</p>' +
+    '<div style="overflow-x:auto"><table class="t"><tr><th>Comparison</th><th>Difference</th><th>95% range</th><th>Homes</th></tr>' +
+    h.rows.map(r => '<tr><td>' + r.label + '</td><td>' + f(r.pct) + '</td><td>' + f(r.low) + ' to ' + f(r.high) + '</td><td>' + r.homes.toLocaleString() + '</td></tr>').join('') + '</table></div>';
+})();
+</script>
+
 <h2>Check it yourself</h2>
 <p>The <a href="research.html#scores">How a street gets its score</a> section walks one street from the raw files to its number and has the data to download. The <a href="research.html#methodology">Methodology and sources</a> section lists the data sources and how each tool was built. The crash records are public NCDOT data, so any street&rsquo;s history can be checked against the source.</p>
 <p class="small">Results from a county-wide evaluation run on Nov 22, 2026, using NCDOT pedestrian and bicycle crash records for 2007 to 2025 and Wake County street data.</p>

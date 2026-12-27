@@ -224,6 +224,11 @@
 @media (max-width:720px){#lineLegend{font-size:11px;padding:6px 8px!important;max-width:calc(100% - 70px)}
  #lineLegend>*:first-child{font-size:9.5px!important;margin-bottom:3px}}
 </style>
+<style>
+/* Phone: keep a street popup inside the map and move the legend out of its way */
+@media(max-width:900px){.mapwrap .leaflet-popup-content{max-height:34vh;overflow-y:auto}.mapwrap:has(.leaflet-popup) #lineLegend{display:none}}
+#routeSeeMap{display:none}@media(max-width:900px){#routeSeeMap{display:block}}
+</style>
 </head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header class="wm-nav"><div class="in"><a class="wm-brand" href="index.html"><svg class="wm-mark" viewBox="-20 -40 1072 825" aria-hidden="true"><g transform="translate(0,745) scale(1,-1)"><path d="M206 0 11 745H179L326 121H281L436 745H596L751 121H706L853 745H1021L826 0H646L490 600H542L386 0Z" fill="#e0b66e"/><clipPath id="w"><path d="M206 0 11 745H179L326 121H281L436 745H596L751 121H706L853 745H1021L826 0H646L490 600H542L386 0Z"/></clipPath><polyline clip-path="url(#w)" points="95,760 296,30 516,720 736,30 937,760" fill="none" stroke="#14214f" stroke-width="40" stroke-dasharray="130 80"/></g></svg><span>Wake Mapped</span></a><button class="wm-menu" type="button" aria-label="Menu" onclick="this.closest('.wm-nav').classList.toggle('open')">Menu</button><nav class="wm-links" aria-label="Main"><a href="index.html">Home</a><a href="risk-model.html" class="on" aria-current="page">Safety map</a><a href="moving.html">Moving to Wake</a><a href="whats-being-built.html">Development</a><a href="research.html">Research</a><a href="about.html">About</a></nav></div></header><div id="main" tabindex="-1"></div>
@@ -762,6 +767,7 @@ function runRouteSearch() {
   const riskDelta = s1.avgRisk > 0 ? ((s1.avgRisk - s2.avgRisk) / s1.avgRisk * 100) : 0;
   document.getElementById('routeDeltaCard').innerHTML = `The safest walk is <b>${distDelta >= 0 ? distDelta.toFixed(0)+'% longer' : Math.abs(distDelta).toFixed(0)+'% shorter'}</b> and lowers the average road-design percentile from <b>${Math.round(s1.avgRisk*100)}</b> to <b>${Math.round(s2.avgRisk*100)}</b>. Higher means riskier compared with other Wake County streets.`;
   document.getElementById('routeResults').style.display = 'block';
+  document.getElementById('routeDeltaCard').insertAdjacentHTML('beforeend', '<button type="button" id="routeSeeMap" class="submit-btn" style="margin-top:10px" onclick="window.scrollTo(0,0)">See the route on the map</button>');
 }
 function showCrashDetail(c) {
   const el = document.getElementById('detail');
@@ -1336,6 +1342,7 @@ function drawHotspots() {
   box.querySelectorAll('.hot-row').forEach(el => el.addEventListener('click', () => goHot(+el.dataset.i)));
 }
 function goHot(i) {
+  if (window.innerWidth <= 900) window.scrollTo(0, 0); // phone: the map sits above the list
   const h = HOT[i]; map.setView([h.lat, h.lon], 16, {animate: false});
   L.popup().setLatLng([h.lat, h.lon]).setContent(hotPopup(h, i)).openOn(map);
 }
@@ -1421,7 +1428,7 @@ function drawInts() {
   document.querySelectorAll('#intList .hot-row').forEach(el => el.addEventListener('click', () => goInt(+el.dataset.i)));
 }
 function selInt(i) { document.querySelectorAll('#intList .hot-row').forEach((el, k) => el.style.background = k === i ? '#fdecec' : ''); }
-function goInt(i) { const h = INTS[i]; map.setView([h.lat, h.lon], 17, {animate: false}); L.popup().setLatLng([h.lat, h.lon]).setContent(intPopup(h, i)).openOn(map); selInt(i); }
+function goInt(i) { if (window.innerWidth <= 900) window.scrollTo(0, 0); const h = INTS[i]; map.setView([h.lat, h.lon], 17, {animate: false}); L.popup().setLatLng([h.lat, h.lon]).setContent(intPopup(h, i)).openOn(map); selInt(i); }
 document.getElementById('layerInt').addEventListener('change', e => { if (e.target.checked) intLayer.addTo(map); else map.removeLayer(intLayer); });
 document.getElementById('segInt').addEventListener('click', () => { document.getElementById('segInt').classList.add('on'); document.getElementById('segArea').classList.remove('on'); document.getElementById('intList').style.display = ''; document.getElementById('hotList').style.display = 'none'; });
 document.getElementById('segArea').addEventListener('click', () => { document.getElementById('segArea').classList.add('on'); document.getElementById('segInt').classList.remove('on'); document.getElementById('hotList').style.display = ''; document.getElementById('intList').style.display = 'none'; });
