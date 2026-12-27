@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Development: new homes, roads and projects in Wake County | Wake Mapped</title>
+<meta name="description" content="Map of new subdivisions, commercial projects and road work across Wake County, from town and county development feeds.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Sans:wght@400,500,600,700&family=IBM+Plex+Mono:wght@500;600;700&display=swap');
+:root{
+  --bg:#f5f3ef;--surface:#fff;--surface2:#f0ede8;--border:#e2ddd6;--border2:#d0c9bf;
+  --text:#1a1814;--muted:#7a7468;--muted2:#b0a89e;
+  --navy:#1b2d5e;--navy2:#25397a;--navy3:#e8ecf6;--navy4:var(--navy4);--navy-deep:#141f42;
+  --red:#c0392b;--amber:#b8650a;--green:#2a7d4f;--purple:#5c3d8a;
+  --D:'Archivo',sans-serif;--B:'IBM Plex Sans',sans-serif;--M:'IBM Plex Mono',monospace;--r:8px;--sb:236px;
+  --shadow:0 1px 2px rgba(20,31,66,.04),0 4px 14px rgba(20,31,66,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{background:var(--bg);color:var(--text);font-family:var(--B);font-size:15px;line-height:1.6;overflow:hidden;}
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+/* SIDEBAR, shared shell, reuse verbatim */
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sb);background:var(--navy-deep);display:flex;flex-direction:column;z-index:1001;}
+.sb-brand{padding:24px 22px 18px;border-bottom:1px solid rgba(255,255,255,.08);}
+.sb-wordmark{font-family:var(--D);font-size:16px;font-weight:700;color:#fff;letter-spacing:-.01em;line-height:1.3;text-decoration:none;display:block;}
+.sb-wordmark span{display:block;font-family:var(--B);font-weight:400;font-size:13px;color:#8a94bd;margin-top:3px;letter-spacing:.02em;}
+.sb-nav{flex:1;padding:14px 12px;}
+.sb-link{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:7px;color:#aab2d4;text-decoration:none;font-size:15px;font-weight:500;margin-bottom:2px;}
+.sb-link:hover{background:rgba(255,255,255,.05);color:#fff;}
+.sb-link.active{background:var(--navy2);color:#fff;font-weight:600;}
+.sb-link svg{flex-shrink:0;opacity:.85;}
+.sb-foot{padding:16px 22px 20px;border-top:1px solid rgba(255,255,255,.08);font-size:13px;color:#6b74a0;line-height:1.6;}
+/* TOPBAR + APP, fixed layout so the map always gets a real pixel height */
+.topbar{position:fixed;top:0;left:var(--sb);right:0;height:57px;box-sizing:border-box;z-index:900;display:flex;justify-content:space-between;align-items:center;padding:0 28px;border-bottom:1px solid var(--border);background:var(--bg);}
+.topbar-crumb{font-size:13px;color:var(--muted);}
+.topbar-crumb b{color:var(--text);font-weight:600;}
+.live-badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--green);}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);}
+.live-dot.err{background:var(--red);}
+.live-badge.err{color:var(--red);}
+#app{position:fixed;top:57px;left:var(--sb);right:0;bottom:0;display:flex;}
+/* LEFT PANEL */
+#panel{width:388px;min-width:388px;background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column;}
+.pnl-sec{padding:18px 20px;border-bottom:1px solid var(--border);}
+.pnl-title{font-family:var(--D);font-size:15px;font-weight:600;color:var(--navy);margin-bottom:3px;}
+.pnl-sub{font-size:13px;color:var(--muted);line-height:1.5;}
+#search{width:100%;padding:9px 12px;border:1.5px solid var(--border2);border-radius:6px;font-size:15px;font-family:var(--B);outline:none;background:var(--surface2);color:var(--text);}
+#search:focus{border-color:var(--navy4);background:var(--surface);}
+.locbtn{margin-top:10px;width:100%;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 12px;border-radius:6px;border:1px solid var(--navy4);background:var(--navy3);color:var(--navy);font-family:var(--B);font-size:13px;font-weight:600;cursor:pointer;}
+.locbtn:hover{background:var(--navy4);}
+.locmsg{margin-top:8px;font-size:13px;color:var(--muted);}
+.stats2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.st2{background:var(--surface2);border-radius:6px;padding:10px 12px;}
+.st2v{font-family:var(--M);font-size:18px;font-weight:600;color:var(--navy);line-height:1;}
+.st2l{font-size:13px;color:var(--muted);margin-top:3px;text-transform:uppercase;letter-spacing:.03em;}
+.chiprow{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.chip2{font-size:13px;font-family:var(--B);font-weight:600;padding:5px 11px;border-radius:6px;border:1px solid var(--border2);background:var(--surface);color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:5px;}
+.chip2 .dot{width:7px;height:7px;border-radius:50%;}
+.chip2.on{background:var(--navy);color:#fff;border-color:var(--navy);}
+.chip2.on .dot{background:var(--surface);}
+#list{flex:1;overflow-y:auto;}
+.proj{padding:13px 20px;border-bottom:1px solid var(--border);cursor:pointer;}
+.proj:hover{background:var(--surface2);}
+.proj.active{background:var(--navy3);}
+.proj-name{font-size:15px;font-weight:600;color:var(--text);margin-bottom:3px;line-height:1.35;}
+.proj-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--muted);}
+.proj-status{font-size:13px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:4px;}
+.proj-dist{font-size:13px;color:var(--navy2);font-weight:600;}
+.proj-link{margin-top:5px;font-size:13px;}
+.proj-link a{color:var(--navy2);text-decoration:none;}
+.proj-link a:hover{text-decoration:underline;}
+.empty-list{padding:40px 24px;text-align:center;color:var(--muted2);font-size:13px;line-height:1.6;}
+/* MAP */
+#map{flex:1;position:relative;background:var(--surface2);}
+.leaflet-popup-content-wrapper{border-radius:6px;font-family:var(--B);}
+.pop-name{font-family:var(--D);font-weight:600;font-size:15px;color:var(--navy);margin-bottom:4px;}
+.pop-row{font-size:13px;color:var(--muted);margin-bottom:2px;}
+.pop-link{font-size:13px;color:var(--navy2);}
+.map-err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:var(--surface2);text-align:center;padding:40px;}
+.map-err.show{display:flex;}
+.map-err-inner{max-width:360px;}
+.map-err-inner b{color:var(--navy);font-family:var(--D);font-size:15px;display:block;margin-bottom:8px;}
+.map-err-inner p{font-size:13px;color:var(--muted);line-height:1.7;}
+.map-err-inner a{color:var(--navy2);}
+@media (max-width:900px){
+  .sidebar{position:relative;width:100%;height:auto;}
+  .sb-toggle{display:block;}
+  .sb-nav{display:none;flex-direction:column;padding:8px 12px 14px;}
+  .sb-nav.open{display:flex;}
+  .topbar{left:0;position:relative;height:auto;padding:12px 20px;flex-wrap:wrap;gap:8px;}
+  #app{position:relative;top:0;left:0;height:calc(100vh - 100px);}
+  #panel{width:100%;min-width:0;height:45vh;}
+  body{overflow:auto;}
+}
+.sb-toggle{display:none;width:calc(100% - 24px);margin:0 12px 4px;padding:10px 12px;background:var(--navy2);color:#fff;border:none;border-radius:7px;font-family:var(--B);font-size:15px;font-weight:600;text-align:left;cursor:pointer;}
+</style>
+
+
+<style>
+#panel{overflow:hidden!important;width:420px!important;min-width:420px!important}
+#panel .pnl-sec{flex-shrink:0;padding:12px 16px!important}#panel .pnl-sub{margin-bottom:6px}
+#list{flex:1 1 0!important;min-height:0!important;overflow-y:auto!important}
+.datanote{margin-top:10px;font-size:13px;color:#5d6685}
+.datanote summary{cursor:pointer;font-weight:600;color:#1b2d5e}
+.datanote #coverage{margin-top:6px;line-height:1.5;max-height:120px;overflow:auto}
+@media (max-width:900px){#panel{width:100%!important;min-width:0!important;height:50vh}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="wm.css">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg"><meta property="og:type" content="website"><meta property="og:site_name" content="Wake Mapped"><meta property="og:title" content="Development: new homes, roads and projects in Wake County | Wake Mapped"><meta property="og:description" content="Map of new subdivisions, commercial projects and road work across Wake County, from town and county development feeds."><meta property="og:image" content="https://wakemapped.vercel.app/img/og.png"><meta property="og:image:alt" content="Wake Mapped logo, a W shaped like a road with a gold center line"><meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="has-subbar"><a class="skip" href="#main">Skip to content</a>
+<header class="wm-nav"><div class="in"><a class="wm-brand" href="index.html"><svg class="wm-mark" viewBox="-20 -40 1072 825" aria-hidden="true"><g transform="translate(0,745) scale(1,-1)"><path d="M206 0 11 745H179L326 121H281L436 745H596L751 121H706L853 745H1021L826 0H646L490 600H542L386 0Z" fill="#e0b66e"/><clipPath id="w"><path d="M206 0 11 745H179L326 121H281L436 745H596L751 121H706L853 745H1021L826 0H646L490 600H542L386 0Z"/></clipPath><polyline clip-path="url(#w)" points="95,760 296,30 516,720 736,30 937,760" fill="none" stroke="#14214f" stroke-width="40" stroke-dasharray="130 80"/></g></svg><span>Wake Mapped</span></a><button class="wm-menu" type="button" aria-label="Menu" onclick="this.closest('.wm-nav').classList.toggle('open')">Menu</button><nav class="wm-links" aria-label="Main"><a href="index.html">Home</a><a href="risk-model.html">Safety map</a><a href="moving.html">Moving to Wake</a><a href="whats-being-built.html" class="on" aria-current="page">Development</a><a href="research.html">Research</a><a href="about.html">About</a></nav></div></header><div id="main" tabindex="-1"></div>
+
+
+
+<div class="topbar">
+  <div class="topbar-crumb"><b>What's Being Built</b></div>
+  <div class="live-badge" id="liveBadge"><span class="live-dot" id="liveDot"></span><span id="liveText">Connecting to Wake County town feeds...</span></div>
+</div>
+
+<div id="app">
+  <div id="panel">
+    <div class="pnl-sec">
+      <div class="pnl-title">Live development feeds</div>
+      <div class="pnl-sub">Live from each town's public planning data.</div>
+      <select id="townSel" class="mv-select" aria-label="Town" style="width:100%;margin-bottom:8px;"><option>All of Wake County</option></select>
+      <input type="text" id="search" placeholder="Search by project name...">
+      <button class="locbtn" id="locBtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Show what's near me</button>
+      <div class="locmsg" id="locMsg"></div>
+    </div>
+    <div class="pnl-sec">
+      <p class="devcount" id="statsRow"><b id="stTotal">&ndash;</b> projects shown, <b id="stConstruction">&ndash;</b> under construction.</p>
+      <div class="chiprow" id="statusChips"></div>
+      <div class="chiprow" id="typeChips"></div>
+      <details class="datanote"><summary>About this data</summary><div id="coverage"></div></details>
+    </div>
+    <div id="list"></div>
+  </div>
+  <div id="map">
+    <div class="map-err" id="mapErr">
+      <div class="map-err-inner">
+        <b>Live data unavailable right now</b>
+        <p>Could not reach the town development feeds. They load live when the page opens, so a network issue or a change on a town's end can interrupt them. Try again in a moment.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// What's Being Built: Wake County. Each town publishes its own feed; we read them live
+// from the visitor's browser and convert every record to one shape:
+// {id,name,cat,stage,town,link,lat,lng,note}
+const CATS = {
+  "Residential": "#2a7d4f",
+  "Commercial": "#1b4fa0",
+  "Parks & Rec": "#0e8a8a",
+  "Utilities and infrastructure": "#5a6785",
+  "Other": "#8a6d1d"
+};
+const STAGES = ["Under construction", "Approved", "In review", "Status unclear"];
+const STAGE_NOTE = {
+  "Under construction": "Work has started",
+  "Approved": "Approved, not yet confirmed as started",
+  "In review": "Proposed or being reviewed",
+  "Status unclear": "No update in over 3 years, so the stage may be out of date"
+};
+
+let ALL = [];
+let activeCat = new Set(Object.keys(CATS));
+let activeStage = new Set(["Under construction", "Approved"]);
+let activeTown = "All";
+let userLoc = null, selectedId = null;
+let markers = {};
+
+const map = L.map('map', {zoomControl: false, preferCanvas: true}).setView([35.79, -78.64], 10);
+L.control.zoom({position: 'bottomright'}).addTo(map);
+const streets = L.tileLayer('https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+  attribution: 'Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors. Development data from each town and Wake County.', maxZoom: 19, maxNativeZoom: 16
+}).addTo(map);
+window.addEventListener('load', () => map.invalidateSize());
+window.addEventListener('resize', () => map.invalidateSize());
+setTimeout(() => map.invalidateSize(), 250);
+let markerLayer = L.layerGroup().addTo(map);
+
+function catFromText(s) {
+  return /\b(park|greenway|trail|recreation|rec center|playground|athletic|sports?\s?(complex|field)|aquatic|pool|splash pad|dog park|ballfield)\b/i.test(s || '') ? 'Parks & Rec' : null;
+}
+function ringCenter(geom) {
+  if (!geom) return null;
+  if (geom.x != null) return [geom.y, geom.x];
+  const rings = geom.rings; if (!rings || !rings.length) return null;
+  let best = rings[0], ba = -1;
+  rings.forEach(r => { let xs = r.map(p => p[0]), ys = r.map(p => p[1]); const a = (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys)); if (a > ba) { ba = a; best = r; } });
+  const xs = best.map(p => p[0]), ys = best.map(p => p[1]);
+  return [(Math.min(...ys) + Math.max(...ys)) / 2, (Math.min(...xs) + Math.max(...xs)) / 2];
+}
+// newest date in a record. Business dates (action, status, approval, submittal, construction, last updated) win over
+// system edit or creation dates, because a bulk edit would make every old project look current.
+function lastUpdate(a) {
+  const now = Date.now(), lo = Date.UTC(2000, 0, 1); let biz = 0, sys = 0;
+  for (const k in a) {
+    let v = a[k]; if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v)) v = Date.parse(v);
+    if (typeof v !== 'number' || !(v > lo && v < now + 3.2e10)) continue;
+    if (/edit|creat/i.test(k)) sys = Math.max(sys, v);
+    else if (/action|status|approv|submit|construction|propos|complet|updat|date/i.test(k)) biz = Math.max(biz, v);
+  }
+  return biz || sys || null;
+}
+async function arc(url, where, fields) {
+  const u = `${url}/query?where=${encodeURIComponent(where)}&outFields=*&returnGeometry=true&outSR=4326&maxAllowableOffset=0.0005&resultRecordCount=2000&f=json`;
+  const r = await fetch(u); if (!r.ok) throw new Error('bad'); const j = await r.json();
+  if (!j.features) throw new Error('none'); return j.features.map(f => { const a = f.attributes; a._upd = lastUpdate(a); return {a, c: ringCenter(f.geometry)}; }).filter(x => x.c);
+}
+const T = s => String(s || '').trim();
+const title = s => T(s).replace(/\s+/g, ' ');
+
+const SOURCES = [
+  {town: 'Apex', run: async () => {
+    const rows = await arc('https://services1.arcgis.com/nry3yyvaEfskMEXA/arcgis/rest/services/Development/FeatureServer/0', "Status IN ('Under Construction','Approved','Proposed','Under Study')", 'Name,Type,Status,More_Info,Action_Taken');
+    return rows.map(({a, c}) => {
+      const t = T(a.Type).toLowerCase();
+      const cat = catFromText(a.Name) || (t === 'residential' ? 'Residential' : t === 'non-residential' ? 'Commercial' : 'Other');
+      const st = a.Status === 'Under Construction' ? 'Under construction' : a.Status === 'Approved' ? 'Approved' : 'In review';
+      return {upd: a._upd, name: title(a.Name), cat, stage: st, link: a.More_Info && T(a.More_Info), lat: c[0], lng: c[1]};
+    });
+  }},
+  {town: 'Cary', run: async () => {
+    const u = "https://data.townofcary.org/api/explore/v2.1/catalog/datasets/developments/records?limit=100&select=applicationname,status,usegroup,usecategory,summarydescription,finalactiondocumenturl,geo_point_2d,applicationdate&where=" + encodeURIComponent('applicationdate>="2023-01-01" and reviewtype="New plan" and status in ("In Review","Approved","Active")');
+    let res = [];
+    for (let off = 0; off < 500; off += 100) {
+      const r = await fetch(u + '&offset=' + off); const j = await r.json(); if (!j.results) throw new Error('none');
+      res = res.concat(j.results); if (j.results.length < 100) break;
+    }
+    return res.filter(x => x.geo_point_2d).map(x => {
+      const ug = T(x.usegroup);
+      const cat = catFromText(x.applicationname) || (/Recreation/i.test(x.usecategory || '') ? 'Parks & Rec' : ug === 'Residential' ? 'Residential' : (ug === 'Commercial' || ug === 'Industrial') ? 'Commercial' : 'Other');
+      return {name: title(x.applicationname), cat, stage: x.status === 'In Review' ? 'In review' : 'Approved', link: x.finalactiondocumenturl, lat: x.geo_point_2d.lat, lng: x.geo_point_2d.lon, note: x.summarydescription};
+    });
+  }},
+  {town: 'Raleigh', run: async () => {
+    const rows = await arc('https://services.arcgis.com/v400IkDOw1ad7Yad/arcgis/rest/services/Development_Plans/FeatureServer/0',
+      "submitted_yr>=2023 AND status IN ('Approved','In Appeal Period','Review Complete','Ready for Issuance','In Review','Review In Progress','Submitted','Submitted - Online','Pending')",
+      'plan_name,plan_type,status,zoning,units_req,sq_ft_req,lots_req,plan_number,developer');
+    return rows.map(({a, c}) => {
+      const ap = ['Approved', 'In Appeal Period', 'Review Complete', 'Ready for Issuance'].includes(a.status);
+      const sub = /SUBDIVISION|GROUP HOUSING|MOBILE HOME|RECOMBINATION/i.test(a.plan_type);
+      let cat;
+      if (catFromText(a.plan_name)) cat = 'Parks & Rec';
+      else if (/SHOPPING/i.test(a.plan_type)) cat = 'Commercial';
+      else if (sub) cat = 'Residential';
+      else if (a.units_req > 0 && !(a.sq_ft_req > 0)) cat = 'Residential';
+      else if (a.sq_ft_req > 0 && !(a.units_req > 0)) cat = 'Commercial';
+      else if (a.units_req > 0 && a.sq_ft_req > 0) cat = 'Other';
+      else cat = /^R/i.test(a.zoning || '') ? 'Residential' : 'Commercial';
+      return {upd: a._upd, name: title(a.plan_name), cat, stage: ap ? 'Approved' : 'In review', link: null, lat: c[0], lng: c[1], note: `${T(a.plan_type).replace('DSLC - ', '')} ${T(a.plan_number)}`.trim()};
+    });
+  }},
+  {town: 'Morrisville', run: async () => {
+    const rows = await arc('https://services.arcgis.com/ud8kSLNkfBb9WX8U/arcgis/rest/services/Development_Projects/FeatureServer/0', "STATUS IN ('Under Construction','Approved','In Review','Vetting Accepted for Review')", 'PROJ_NAME,STATUS,PLANS,PROJ_DES');
+    return rows.map(({a, c}) => ({upd: a._upd, name: title(a.PROJ_NAME), cat: catFromText(a.PROJ_NAME) || (/apartment|townho|subdivision|residen|homes|condo|single/i.test(a.PROJ_NAME + ' ' + (a.PROJ_DES || '')) ? 'Residential' : 'Commercial'), stage: a.STATUS === 'Under Construction' ? 'Under construction' : a.STATUS === 'Approved' ? 'Approved' : 'In review', link: a.PLANS, lat: c[0], lng: c[1], note: a.PROJ_DES}));
+  }},
+  {town: 'Holly Springs', run: async () => {
+    const rows = await arc('https://gis.hollyspringsnc.us/ths_arcserver/rest/services/Planning/InteractiveDevelopment/MapServer/0', "Status IN ('Under Construction','Approved','Proposed')", 'Name,Description,Status,Documentation');
+    return rows.map(({a, c}) => ({upd: a._upd, name: title(a.Name), cat: catFromText(a.Name + ' ' + a.Description) || (/lot|single|townho|subdivision|residen|dwelling|apartment|unit/i.test(a.Description || '') ? 'Residential' : /office|retail|commercial|shopping|industrial|warehouse|store|restaurant|medical|hotel|gas/i.test(a.Description || '') ? 'Commercial' : 'Other'), stage: a.Status === 'Under Construction' ? 'Under construction' : a.Status === 'Approved' ? 'Approved' : 'In review', link: a.Documentation, lat: c[0], lng: c[1], note: a.Description}));
+  }},
+  {town: 'Fuquay-Varina', run: async () => {
+    const rows = await arc('https://gis1.fuquay-varina.org/server/rest/services/Public/Town_Information/MapServer/152', "development_status IN ('Under Construction','Approved','Proposed')", 'project_name,project_link,development_type,development_status,development_description');
+    return rows.map(({a, c}) => ({upd: a._upd, name: title(a.project_name), cat: catFromText(a.project_name) || (a.development_type === 'Residential' ? 'Residential' : 'Commercial'), stage: a.development_status === 'Under Construction' ? 'Under construction' : a.development_status === 'Approved' ? 'Approved' : 'In review', link: a.project_link, lat: c[0], lng: c[1], note: a.development_description}));
+  }},
+  {town: 'Garner', run: async () => {
+    const rows = await arc('https://services1.arcgis.com/o3ok0s2woZDh8Saq/arcgis/rest/services/Active_Development_Projects/FeatureServer/0', "Phase IN ('Under Construction','Recently Approved','Under Review','Application in Progress')", 'Proj_Name,Phase,Type,Use_');
+    return rows.map(({a, c}) => ({upd: a._upd, name: title(a.Proj_Name), cat: catFromText(a.Proj_Name) || (a.Type === 'Residential' ? 'Residential' : (a.Type === 'Commercial' || a.Type === 'Industrial') ? 'Commercial' : 'Other'), stage: a.Phase === 'Under Construction' ? 'Under construction' : a.Phase === 'Recently Approved' ? 'Approved' : 'In review', link: null, lat: c[0], lng: c[1], note: a.Use_}));
+  }},
+  {town: 'Wake Forest', run: async () => {
+    const act = await arc('https://services1.arcgis.com/gqTCvanrwF2z2HEu/arcgis/rest/services/Active_Developments_2026/FeatureServer/0', "status IN ('Active','Under Review')", 'development_name,status,development_type,description,geocivix_link');
+    const uc = await arc('https://services1.arcgis.com/gqTCvanrwF2z2HEu/arcgis/rest/services/Under_Construction/FeatureServer/0', "Project_Status='Open'", 'development_name,Notes');
+    const nm = s => T(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+    const out = [], used = new Set();
+    const catOf = a => { const t = T(a.development_type); return catFromText(a.development_name) || (/Residential/.test(t) ? 'Residential' : /Commercial/.test(t) ? 'Commercial' : 'Other'); };
+    uc.forEach(({a, c}) => {
+      const n = nm(a.development_name);
+      const m = act.find(x => { const k = nm(x.a.development_name); return k && n && (k.includes(n) || n.includes(k)); });
+      if (m) used.add(m);
+      out.push({upd: a._upd, name: title(a.development_name), cat: m ? catOf(m.a) : (catFromText(a.development_name) || 'Other'), stage: 'Under construction', link: m ? m.a.geocivix_link : null, lat: c[0], lng: c[1], note: a.Notes});
+    });
+    act.forEach(x => { if (used.has(x)) return; const a = x.a; out.push({upd: a._upd, name: title(a.development_name), cat: catOf(a), stage: a.status === 'Under Review' ? 'In review' : 'Approved', link: a.geocivix_link, lat: x.c[0], lng: x.c[1], note: a.description}); });
+    return out;
+  }},
+  {town: 'Unincorporated Wake', run: async () => {
+    const rows = await arc('https://maps.wake.gov/arcgis/rest/services/Planning/Wake_County_Development/MapServer/0', "PLAN_STATUS IN ('Approved','Approved - Fees Due','In Review','Submitted')", 'SUBDIVISION_NAME,PLAN_STATUS,WORK_CLASS,PROPOSED_NO_LOTS,DESCRIPTION');
+    const rank = {'Approved': 2, 'In review': 1}, byName = {};
+    rows.forEach(({a, c}) => {
+      const nameRaw = title(a.SUBDIVISION_NAME || a.DESCRIPTION).slice(0, 80);
+      const stage = /^Approved/.test(a.PLAN_STATUS) ? 'Approved' : 'In review';
+      const key = nameRaw.toLowerCase();
+      if (!byName[key] || rank[stage] > rank[byName[key].stage]) byName[key] = {upd: a._upd, name: nameRaw, cat: catFromText(nameRaw) || 'Residential', stage, link: null, lat: c[0], lng: c[1], note: `${a.PROPOSED_NO_LOTS || '?'} lots, ${T(a.WORK_CLASS).toLowerCase()} plan`};
+    });
+    return Object.values(byName);
+  }}
+];
+const INFRA_NAME = /pump station|lift station|substation|water tank|water tower|elevated storage|wastewater|sewer|force main|water ?line|water main|treatment plant|cell tower|telecom|transmission line|grading|utility|utilities|infrastructure/i;
+const INFRA_NOTE = /pump station|lift station|substation|water tank|water tower|force main|wastewater treatment|cell tower|grading permit/i;
+const NOT_COVERED = ['Knightdale', 'Wendell', 'Zebulon', 'Rolesville'];
+
+function distMiles(lat1, lon1, lat2, lon2) {
+  const R = 3958.8, r = d => d * Math.PI / 180, dLat = r(lat2 - lat1), dLon = r(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(r(lat1)) * Math.cos(r(lat2)) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const safeUrl = u => /^https?:\/\//i.test(T(u)) ? T(u) : null;
+
+function buildChips() {
+  const sRow = document.getElementById('statusChips');
+  sRow.innerHTML = STAGES.map(s => `<button class="chip2 ${activeStage.has(s) ? 'on' : ''}" data-s="${s}" title="${STAGE_NOTE[s]}">${s}</button>`).join('');
+  sRow.querySelectorAll('.chip2').forEach(b => b.addEventListener('click', () => { const s = b.dataset.s; activeStage.has(s) ? activeStage.delete(s) : activeStage.add(s); buildChips(); render(); }));
+  const tRow = document.getElementById('typeChips');
+  tRow.innerHTML = Object.keys(CATS).map(t => `<button class="chip2 ${activeCat.has(t) ? 'on' : ''}" data-t="${t}"><span class="dot" style="background:${CATS[t]}"></span>${t}</button>`).join('');
+  tRow.querySelectorAll('.chip2').forEach(b => b.addEventListener('click', () => { const t = b.dataset.t; activeCat.has(t) ? activeCat.delete(t) : activeCat.add(t); buildChips(); render(); }));
+  const sel = document.getElementById('townSel');
+  if (sel && !sel.dataset.ready) {
+    const towns = ['All', ...Array.from(new Set(ALL.map(p => p.town))).sort()];
+    sel.innerHTML = towns.map(t => `<option value="${esc(t)}">${t === 'All' ? 'All of Wake County' : esc(t)}</option>`).join('');
+    sel.dataset.ready = '1'; sel.addEventListener('change', () => { activeTown = sel.value; render(true); });
+  }
+}
+function filtered() {
+  let arr = ALL.filter(p => activeStage.has(p.stage) && activeCat.has(p.cat) && (activeTown === 'All' || p.town === activeTown));
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  if (q) arr = arr.filter(p => p.name.toLowerCase().includes(q));
+  if (userLoc) { arr = arr.map(p => ({...p, dist: distMiles(userLoc.lat, userLoc.lng, p.lat, p.lng)})); arr.sort((a, b) => a.dist - b.dist); }
+  else arr = arr.slice().sort((a, b) => STAGES.indexOf(a.stage) - STAGES.indexOf(b.stage) || a.name.localeCompare(b.name));
+  return arr;
+}
+function popupHtml(p) {
+  let h = `<div class="pop-name">${esc(p.name)}</div><div class="pop-row">${esc(p.cat)} &middot; ${esc(p.stage)} &middot; ${esc(p.town)}</div>`;
+  if (p.note) h += `<div class="pop-row">${esc(String(p.note).slice(0, 160))}</div>`;
+  const l = safeUrl(p.link); if (l) h += `<div class="pop-link"><a href="${esc(l)}" target="_blank" rel="noopener">View official record &rarr;</a></div>`;
+  if (isFinite(p.lat) && isFinite(p.lng)) h += `<div class="pop-link"><a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${p.lat},${p.lng}" target="_blank" rel="noopener">Open in Street View &rarr;</a></div>`;
+  return h;
+}
+function render(fit) {
+  const arr = filtered();
+  document.getElementById('stTotal').textContent = arr.length;
+  document.getElementById('stConstruction').textContent = arr.filter(p => p.stage === 'Under construction').length;
+  markerLayer.clearLayers(); markers = {};
+  arr.forEach(p => {
+    const m = L.circleMarker([p.lat, p.lng], {radius: p.stage === 'Under construction' ? 7 : 6, color: '#fff', weight: 1.5, fillColor: CATS[p.cat], fillOpacity: (p.stage === 'In review' || p.stage === 'Status unclear') ? 0.5 : 0.92});
+    m.bindPopup(popupHtml(p));
+    m.on('click', () => selectProject(p.id, true));
+    markerLayer.addLayer(m); markers[p.id] = m;
+  });
+  if (fit && arr.length) map.fitBounds(L.latLngBounds(arr.map(p => [p.lat, p.lng])).pad(0.1), {maxZoom: 14});
+  const list = document.getElementById('list');
+  if (!arr.length) { list.innerHTML = `<div class="empty-list">Nothing matches these filters. Turn on another stage or category.</div>`; return; }
+  const shown = arr.slice(0, 300);
+  list.innerHTML = shown.map(p => `<div class="proj ${p.id === selectedId ? 'active' : ''}" data-id="${p.id}">
+      <div class="proj-name">${esc(p.name)}</div>
+      <div class="proj-meta"><span class="proj-status" style="background:${CATS[p.cat]}22;color:${CATS[p.cat]}">${esc(p.cat)}</span><span>${esc(p.stage)}</span><span>${esc(p.town)}</span>${p.dist != null ? `<span class="proj-dist">${p.dist < 0.1 ? 'under 0.1' : p.dist.toFixed(1)} mi away</span>` : ''}</div>
+      ${safeUrl(p.link) ? `<div class="proj-link"><a href="${esc(safeUrl(p.link))}" target="_blank" rel="noopener">Official record &rarr;</a></div>` : ''}
+    </div>`).join('') + (arr.length > 300 ? `<div class="empty-list">Showing the first 300 of ${arr.length}. Use search or pick a town to narrow it.</div>` : '');
+  list.querySelectorAll('.proj').forEach(el => el.addEventListener('click', e => { if (e.target.closest('a')) return; selectProject(el.dataset.id); }));
+}
+function selectProject(id, fromMap) {
+  selectedId = id;
+  const p = ALL.find(x => x.id === id); if (!p) return;
+  // Move the map immediately (no animation), then keep the popup open after the list redraws.
+  map.setView([p.lat, p.lng], Math.max(map.getZoom(), 15), {animate: false});
+  document.querySelectorAll('#list .proj').forEach(el => el.classList.toggle('active', el.dataset.id === id));
+  const m = markers[id]; if (m) m.openPopup(); else L.popup().setLatLng([p.lat, p.lng]).setContent(popupHtml(p)).openOn(map);
+  if (!fromMap && window.matchMedia('(max-width:900px)').matches) document.getElementById('map').scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+document.getElementById('search').addEventListener('input', () => render());
+document.getElementById('locBtn').addEventListener('click', () => {
+  const msg = document.getElementById('locMsg');
+  if (!navigator.geolocation) { msg.textContent = "Location isn't supported in this browser."; return; }
+  msg.textContent = 'Locating...';
+  navigator.geolocation.getCurrentPosition(pos => {
+    userLoc = {lat: pos.coords.latitude, lng: pos.coords.longitude};
+    msg.textContent = 'Sorted nearest first.';
+    map.setView([userLoc.lat, userLoc.lng], 13);
+    L.circleMarker([userLoc.lat, userLoc.lng], {radius: 6, color: '#fff', weight: 2, fillColor: '#1b2d5e', fillOpacity: 1}).addTo(map).bindPopup('You are here');
+    render();
+  }, () => { msg.textContent = "Couldn't get your location. Check your browser's permission."; });
+});
+
+async function loadData() {
+  const dot = document.getElementById('liveDot'), text = document.getElementById('liveText'), badge = document.getElementById('liveBadge');
+  const failed = [], ok = [];
+  const results = await Promise.all(SOURCES.map(s => s.run().then(r => ({s, r})).catch(() => { failed.push(s.town); return null; })));
+  let i = 0;
+  const raw = [];
+  results.forEach(x => { if (!x) return; ok.push(x.s.town); x.r.forEach(p => { if (p.lat == null || p.lng == null || !p.name) return; raw.push({...p, town: x.s.town}); }); });
+  // same name in the same town counts once: keep the furthest-along stage, then the one with a link
+  const rankSt = {'Under construction': 3, 'Approved': 2, 'In review': 1}, byKey = new Map();
+  raw.forEach(p => {
+    const k = p.town + '|' + p.name.toLowerCase().replace(/[^a-z0-9]/g, ''), o = byKey.get(k);
+    if (!o || rankSt[p.stage] > rankSt[o.stage] || (rankSt[p.stage] === rankSt[o.stage] && !o.link && p.link)) byKey.set(k, p);
+  });
+  const cutoff = Date.now() - 3 * 365.25 * 864e5;
+  byKey.forEach(p => {
+    if (p.cat !== 'Parks & Rec' && (INFRA_NAME.test(p.name) || ((p.cat === 'Commercial' || p.cat === 'Other') && INFRA_NOTE.test(String(p.note || ''))))) p.cat = 'Utilities and infrastructure';
+    if (p.upd && p.upd < cutoff) p.stage = 'Status unclear';
+    ALL.push({...p, id: 'p' + (i++)});
+  });
+  if (!ALL.length) { dot.classList.add('err'); badge.classList.add('err'); text.textContent = 'Data unavailable'; document.getElementById('statsRow').style.display = 'none'; document.getElementById('mapErr').classList.add('show'); document.getElementById('list').innerHTML = `<div class="empty-list">Could not reach any town's development feed. Try again in a moment.</div>`; return; }
+  text.textContent = `Live, ${ALL.length} projects from ${ok.length} Wake County sources`;
+  if (failed.length) { dot.classList.add('err'); badge.classList.add('err'); text.textContent += `. Unavailable right now: ${failed.join(', ')}`; }
+  document.getElementById('coverage').innerHTML = `Covered: ${ok.join(', ')}. Not covered (no public feed found): Knightdale, Wendell, Zebulon, Rolesville. Stage labels come from each town's own wording, so "Approved" means approved and not confirmed as started. Raleigh does not publish a construction-started status. Only plans from 2023 onward are shown for Raleigh and Cary. Projects with the same name in the same town are merged into one. Pump stations, substations, grading permits and other utility work have their own type. A project is marked "Status unclear" when its most recent date in the town's feed (last edit, status or approval date) is more than 3 years old. A feed with no date for a project cannot be checked this way, so that project keeps the stage the town gives it.`;
+  buildChips(); render();
+}
+loadData();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moving to Wake: look up an address or compare communities | Wake Mapped</title>
+<meta name="description" content="Look up any Wake County address, or compare 5,500 communities by street safety, schools, groceries, flood zone and new construction nearby.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Sans:wght@400,500,600,700&family=IBM+Plex+Mono:wght@500;600;700&display=swap');
+:root{
+  --bg:#f5f3ef;--surface:#fff;--surface2:#f0ede8;--border:#e2ddd6;--border2:#d0c9bf;
+  --text:#1a1814;--muted:#7a7468;--muted2:#b0a89e;
+  --navy:#1b2d5e;--navy2:#25397a;--navy3:#e8ecf6;--navy4:var(--navy4);--navy-deep:#141f42;
+  --red:#c0392b;--red-t:#fbe9e7;--amber:#b8650a;--amber-t:#fbf0e0;--green:#2a7d4f;--green-t:#e6f3ec;
+  --D:'Archivo',sans-serif;--B:'IBM Plex Sans',sans-serif;--M:'IBM Plex Mono',monospace;--sb:236px;
+  --shadow:0 1px 2px rgba(20,31,66,.04),0 4px 14px rgba(20,31,66,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--B);font-size:15px;line-height:1.6;}
+a{color:inherit;}
+
+/* ═══ SIDEBAR, shared shell, reuse verbatim, set .active on current link ═══ */
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sb);background:var(--navy-deep);display:flex;flex-direction:column;z-index:100;}
+.sb-brand{padding:24px 22px 18px;border-bottom:1px solid rgba(255,255,255,.08);}
+.sb-wordmark{font-family:var(--D);font-size:16px;font-weight:700;color:#fff;letter-spacing:-.01em;line-height:1.3;text-decoration:none;display:block;}
+.sb-wordmark span{display:block;font-family:var(--B);font-weight:400;font-size:13px;color:#8a94bd;margin-top:3px;letter-spacing:.02em;}
+.sb-nav{flex:1;padding:14px 12px;}
+.sb-link{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:7px;color:#aab2d4;text-decoration:none;font-size:15px;font-weight:500;margin-bottom:2px;}
+.sb-link:hover{background:rgba(255,255,255,.05);color:#fff;}
+.sb-link.active{background:var(--navy2);color:#fff;font-weight:600;}
+.sb-link svg{flex-shrink:0;opacity:.85;}
+.sb-foot{padding:16px 22px 20px;border-top:1px solid rgba(255,255,255,.08);font-size:13px;color:#6b74a0;line-height:1.6;}
+
+/* ═══ MAIN ═══ */
+.main{margin-left:var(--sb);}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:20px 36px;border-bottom:1px solid var(--border);background:var(--bg);position:sticky;top:0;z-index:50;}
+.topbar-crumb{font-size:13px;color:var(--muted);}
+.topbar-crumb b{color:var(--text);font-weight:600;}
+.topbar-cta{font-family:var(--B);font-size:13px;font-weight:600;color:#fff;background:var(--navy);padding:8px 16px;border-radius:6px;text-decoration:none;}
+
+.wrap{max-width:1080px;padding:36px 36px 60px;}
+
+/* ═══ HERO ═══ */
+.hero-grid{display:grid;grid-template-columns:1fr 340px;gap:32px;align-items:start;margin-bottom:28px;}
+.hero-kicker{font-family:var(--M);font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;}
+h1.hero-title{font-family:var(--D);font-size:42px;font-weight:800;letter-spacing:-.03em;line-height:1.08;color:var(--text);margin-bottom:14px;max-width:560px;}
+.hero-sub{font-size:15px;color:var(--muted);line-height:1.65;margin-bottom:24px;max-width:500px;}
+.hero-links{display:flex;gap:12px;}
+.btn-p{font-family:var(--B);font-size:15px;font-weight:600;color:#fff;background:var(--navy);padding:10px 18px;border-radius:7px;text-decoration:none;}
+.btn-s{font-family:var(--B);font-size:15px;font-weight:600;color:var(--text);background:var(--surface);border:1px solid var(--border2);padding:10px 18px;border-radius:7px;text-decoration:none;}
+.hero-map-card{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:14px;box-shadow:var(--shadow);}
+.hero-map-card svg{display:block;width:100%;height:auto;border-radius:6px;background:var(--surface2);}
+.hero-map-cap{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.5;}
+.hero-map-cap b{color:var(--text);font-weight:600;}
+.hero-map-legend{display:flex;gap:12px;margin-top:8px;font-size:13px;color:var(--muted);}
+.hero-map-legend span{display:inline-flex;align-items:center;gap:5px;}
+.hero-map-legend i{width:7px;height:7px;border-radius:50%;display:inline-block;}
+@media (max-width:820px){.hero-grid{grid-template-columns:1fr;}.hero-map-card{max-width:400px;}}
+
+/* ═══ STAT ROW ═══ */
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:16px 17px;box-shadow:var(--shadow);}
+.stat-val{font-family:var(--M);font-size:24px;font-weight:600;color:var(--text);line-height:1;}
+.stat-lbl{font-size:13px;color:var(--muted);margin-top:5px;}
+
+/* ═══ PANEL GRID (tool widgets) ═══ */
+.panel-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px;}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:20px 22px;box-shadow:var(--shadow);text-decoration:none;color:inherit;display:block;}
+.panel:hover{border-color:var(--navy4);}
+.panel-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;}
+.panel-icon{width:34px;height:34px;display:flex;align-items:center;justify-content:center;}
+.panel-arrow{font-size:15px;color:var(--muted2);}
+.panel-title{font-family:var(--D);font-size:16.5px;font-weight:700;color:var(--text);margin-bottom:5px;}
+.panel-desc{font-size:13px;color:var(--muted);line-height:1.55;}
+
+/* ═══ CHART PANEL ═══ */
+.chart-panel{background:var(--surface);border:1px solid var(--border);border-radius:6px;box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden;}
+.chart-head{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.chart-title{font-family:var(--D);font-size:15px;font-weight:700;color:var(--text);}
+.chart-sub{font-size:13px;color:var(--muted2);}
+.chart-body{padding:18px 22px 20px;}
+.cbar-row{display:grid;grid-template-columns:150px 1fr 30px;align-items:center;gap:12px;padding:8px 0;}
+.cbar-name{font-size:13px;color:var(--text);font-weight:500;}
+.cbar-track{height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;}
+.cbar-fill{height:100%;border-radius:4px;}
+.cbar-val{font-family:var(--M);font-weight:600;font-size:15px;text-align:right;}
+
+/* ═══ FINDING WIDGET ═══ */
+.finding-panel{background:var(--navy-deep);border-radius:6px;padding:26px 28px;color:#fff;display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;margin-bottom:14px;}
+.finding-num{font-family:var(--M);font-size:38px;font-weight:600;color:#fff;line-height:1;}
+.finding-lbl{font-size:13px;color:#8a94bd;text-transform:uppercase;letter-spacing:.05em;margin-top:4px;max-width:80px;line-height:1.3;}
+.finding-text{font-size:15px;line-height:1.6;color:#d5d9ec;}
+.finding-text b{color:#fff;}
+.finding-link{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:#fff;border-bottom:1.5px solid #4a5590;}
+
+/* ═══ ABOUT PANEL ═══ */
+.about-panel{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:22px 24px;box-shadow:var(--shadow);}
+.about-title{font-family:var(--D);font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:10px;}
+.about-text{font-size:13px;color:var(--muted);line-height:1.75;}
+.about-text a{color:var(--navy);text-decoration:underline;}
+.about-text+.about-text{margin-top:8px;}
+
+@media (max-width:900px){
+  .sidebar{position:relative;width:100%;height:auto;}
+  .main{margin-left:0;}
+  .sb-toggle{display:block;}
+  .sb-nav{display:none;flex-direction:column;padding:8px 12px 14px;}
+  .sb-nav.open{display:flex;}
+  .stat-row,.panel-grid{grid-template-columns:1fr 1fr;}
+}
+.sb-toggle{display:none;width:calc(100% - 24px);margin:0 12px 4px;padding:10px 12px;background:var(--navy2);color:#fff;border:none;border-radius:7px;font-family:var(--B);font-size:15px;font-weight:600;text-align:left;cursor:pointer;}
+.mv-form{display:flex;gap:10px;max-width:640px;margin:6px 0 8px;}
+.mv-form input{flex:1;padding:13px 14px;border:1px solid var(--border2);border-radius:6px;font-family:var(--B);font-size:15px;background:var(--surface);color:var(--text);}
+.mv-form input:focus{outline:2px solid var(--navy4);border-color:var(--navy);}
+.mv-form button{padding:13px 22px;border:none;border-radius:6px;background:var(--navy);color:#fff;font-family:var(--B);font-weight:600;font-size:15px;cursor:pointer;}
+.mv-form button:disabled{opacity:.6;cursor:wait;}
+.mv-priv{font-size:13px;color:var(--muted);margin-bottom:10px;max-width:640px;}
+.mv-status{font-size:15px;min-height:20px;margin:8px 0 18px;color:var(--muted);}
+.mv-status.err{color:var(--red);}
+.mv-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+@media (max-width:820px){.mv-grid{grid-template-columns:1fr;}.mv-form{flex-direction:column;}}
+
+.mv-det{border:0;}
+.mv-det>summary{cursor:pointer;font-family:var(--D);font-size:16px;font-weight:700;color:var(--text);list-style:none;display:flex;justify-content:space-between;align-items:center;padding:2px 0;}
+.mv-det>summary::-webkit-details-marker{display:none;}
+.mv-det>summary::after{content:"+";font-family:var(--M);font-size:20px;color:var(--navy2);}
+.mv-det[open]>summary::after{content:"\2212";}
+.mv-det[open]>summary{margin-bottom:10px;}
+.mv-detbody{padding-top:2px;}
+.mv-card{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:20px 22px;box-shadow:var(--shadow);}
+.mv-h{font-family:var(--D);font-size:15px;font-weight:700;margin-bottom:10px;color:var(--text);}
+.mv-big{font-family:var(--M);font-size:26px;font-weight:600;line-height:1.1;}
+.mv-sub{font-size:13px;color:var(--muted);margin:4px 0 12px;line-height:1.5;}
+.mv-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--border);font-size:15px;}
+.mv-row b{font-weight:600;}
+.mv-row span.v{font-family:var(--M);font-size:13px;text-align:right;}
+.mv-tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:4px;margin-left:6px;}
+.t-g{background:var(--green-t);color:var(--green);}.t-a{background:var(--amber-t);color:var(--amber);}.t-r{background:var(--red-t);color:var(--red);}.t-n{background:var(--navy3);color:var(--navy);}
+#mvMap{height:360px;border-radius:6px;border:1px solid var(--border);}
+.mv-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:13px;color:var(--muted);}
+.mv-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;}
+.mv-note{font-size:13px;color:var(--muted);line-height:1.6;padding:2px 4px;}
+.mv-select{width:100%;padding:10px 12px;border:1px solid var(--border2);border-radius:6px;font-family:var(--B);font-size:15px;margin:4px 0 12px;background:var(--surface);}
+.mv-list a{color:var(--navy);text-decoration:underline;}
+.mv-bar{height:7px;background:var(--surface2);border-radius:4px;overflow:hidden;margin-top:4px;}
+.mv-bar i{display:block;height:100%;border-radius:4px;}
+.mv-cat{display:grid;grid-template-columns:130px 1fr 34px;gap:10px;align-items:center;font-size:13px;padding:4px 0;}
+
+.mv-search{position:relative;max-width:640px;margin:6px 0 6px;}
+.mv-search input{width:100%;box-sizing:border-box;padding:14px 16px;border:1px solid var(--border2);border-radius:6px;font-family:var(--B);font-size:15.5px;background:var(--surface);color:var(--text);}
+.mv-search input:focus{outline:2px solid var(--navy4);border-color:var(--navy);}
+.mv-sugg{position:absolute;left:0;right:0;top:100%;z-index:1000;background:var(--surface);border:1px solid var(--border2);border-radius:6px;margin-top:4px;box-shadow:var(--shadow);overflow:hidden;display:none;}
+.mv-sugg button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:11px 14px;background:none;border:none;border-top:1px solid var(--border);font-family:var(--B);font-size:15px;cursor:pointer;color:var(--text);}
+.mv-sugg button:first-child{border-top:none;}
+.mv-sugg button:hover,.mv-sugg button.on{background:var(--surface2);}
+.mv-sugg small{color:var(--muted);font-size:13px;}
+.mv-hint{font-size:13px;color:var(--muted);margin:2px 0 10px;}
+#mvMap{height:420px;}
+input[type=range]{accent-color:var(--navy);}
+.mv-grp{font-family:var(--D);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--navy);margin:14px 0 4px;border-top:1px solid var(--border);padding-top:10px;}
+.cmpHead{display:none}
+@media print{body.pcmp *{visibility:hidden !important}body.pcmp #fdCmpPanel,body.pcmp #fdCmpPanel *{visibility:visible !important}body.pcmp #fdCmpPanel{position:absolute;left:0;top:0;width:100%;box-shadow:none;border:0;padding:0}body.pcmp #fdCmpPanel .mt,body.pcmp .rm{display:none !important}body.pcmp .cmpHead{display:block !important;margin:0 0 8px;font-size:12px;color:#333}body.pcmp .cmpHead h2{font-size:20px;margin:0 0 4px;color:#000}body.pcmp .cmpt{font-size:11px;width:100%}body.pcmp .cmpt th,body.pcmp .cmpt td{padding:4px 6px}body.pcmp #fdCmpPanel a{color:#000;text-decoration:none}@page{margin:12mm}}
+@media print{.sidebar,.sb,.topbar,.mv-search,.mv-form,.mv-priv,#mvMap,.mv-legend,.mv-pre,.about-panel,#cCompare,#status,.noprint{display:none !important;}.main{margin:0 !important;}.mv-card{box-shadow:none;break-inside:avoid;}input[type=range]{display:none;}}
+.mv-pre{padding:6px 11px;border:1px solid var(--border2);border-radius:6px;background:var(--surface);font-family:var(--B);font-size:13px;cursor:pointer;color:var(--text);}
+.mv-pre:hover{background:var(--surface2);}
+.mv-mode{display:flex;gap:0;margin:0 0 18px;border:1px solid var(--border2);border-radius:var(--r-ctl);overflow:hidden;max-width:460px}
+.mv-mode button{flex:1;padding:11px 14px;border:0;background:var(--surface);font:inherit;font-weight:600;font-size:15px;cursor:pointer;color:var(--text)}
+.mv-mode button.on{background:var(--navy);color:#fff}
+.mv-presets{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.mv-presets .mv-pre.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.mv-prenote{font-size:13px;color:var(--muted);margin:4px 0 8px;min-height:18px}
+#modeFind .fbar{background:var(--surface);border:var(--line);border-radius:var(--r-card);padding:16px 18px;margin:16px 0}
+#modeFind .frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 14px}
+#modeFind label{display:block;font-weight:600;font-size:14px;margin:6px 0 4px}
+#modeFind select{width:100%;padding:8px;border:1px solid var(--border2);border-radius:var(--r-ctl);font:inherit;background:var(--surface)}
+#modeFind select:disabled{background:var(--surface2);color:var(--muted2)}
+#modeFind .fsl{display:grid;grid-template-columns:110px 1fr 20px;gap:4px 10px;align-items:center}#modeFind .fsl label{margin:0;font-weight:400}
+#modeFind .hint{font-size:13px;color:var(--muted);margin-top:6px}
+#modeFind .seg{display:flex;border:1px solid var(--border2);border-radius:var(--r-ctl);overflow:hidden}
+#modeFind .seg button{padding:7px 14px;border:0;background:var(--surface);font:inherit;font-size:14px;cursor:pointer}#modeFind .seg button.on{background:var(--navy);color:#fff}
+#modeFind .fres{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:18px;align-items:start}
+@media(max-width:960px){#modeFind .fres{grid-template-columns:1fr}}
+#modeFind .fmapcol{position:sticky;top:calc(var(--wm-nav) + 10px)}
+@media(max-width:960px){#modeFind .fmapcol{position:static}}
+#fdMap{height:430px;border:var(--line);border-radius:var(--r-card)}
+#modeFind .mt{display:flex;gap:10px;align-items:center;margin-bottom:8px;font-size:15px}
+#modeFind .leg{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;margin-top:6px}#modeFind .leg i{width:14px;height:10px;display:inline-block}
+#modeFind .res{background:var(--surface);border:var(--line);border-radius:var(--r-card);margin-bottom:10px;overflow:hidden}
+#modeFind .res.sel{border-color:var(--navy2)}
+#modeFind .rh{display:flex;gap:12px;cursor:pointer}
+#modeFind .rh img{width:150px;height:120px;object-fit:cover;background:var(--surface2);flex:none}
+#modeFind .rb{padding:10px 12px 10px 0;flex:1;min-width:0}
+#modeFind .rt{display:flex;justify-content:space-between;gap:8px;align-items:baseline}#modeFind .rt b{font-size:16px}
+#modeFind .fit{font-family:var(--M);font-weight:700;color:var(--navy);white-space:nowrap}
+#modeFind .sub{color:var(--muted);font-size:13px;margin:1px 0 6px}
+#modeFind .chips{display:flex;flex-wrap:wrap;gap:5px}
+#modeFind .chip2{font-size:12px;padding:2px 8px;border-radius:10px;background:var(--surface2);border:var(--line)}
+#modeFind .tag{font-size:12px;padding:1px 7px;border-radius:10px;background:var(--amber-t);color:var(--amber);margin-left:6px;font-weight:400}
+#modeFind .rd{padding:0 14px 12px;border-top:var(--line);font-size:14px}
+#modeFind .sch{display:flex;gap:10px;align-items:center;margin-top:10px}#modeFind .sch img{width:84px;height:58px;object-fit:cover;border-radius:4px;background:var(--surface2);flex:none}
+#modeFind .sch span{color:var(--muted);font-size:12px;display:block;text-transform:uppercase;letter-spacing:.04em}
+#modeFind .lk{margin-top:12px;font-size:13px}#modeFind .lk a{margin-right:14px}
+#modeFind .pwrap{position:relative;flex:none;width:150px;height:120px;overflow:hidden;background:var(--surface2);font-size:0}#modeFind .cr{position:absolute;right:4px;bottom:4px;font-size:10px;background:rgba(0,0,0,.55);color:#fff;padding:1px 5px;border-radius:3px}
+#modeFind .ph{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}#modeFind .ph img{width:calc(33% - 4px);min-width:120px;height:100px;object-fit:cover;border-radius:4px}
+#modeFind .profg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 14px;margin-top:10px}#modeFind .profg span{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}#modeFind .profg small{color:var(--muted)}
+#modeFind .cmpbox{margin-left:auto;font-size:12px;color:var(--muted);display:inline-flex;gap:4px;align-items:center;cursor:pointer}#modeFind .cmpbox input{margin:0}
+#fdCmpBar{position:sticky;bottom:12px;z-index:50;display:flex;gap:10px;align-items:center;background:var(--navy);color:#fff;padding:10px 14px;border-radius:var(--r-card);margin-top:10px}#fdCmpBar[hidden]{display:none}#fdCmpBar .mv-pre{background:var(--surface)}
+#modeFind .cmpt{border-collapse:collapse;min-width:100%;font-size:14px}#modeFind .cmpt th,#modeFind .cmpt td{padding:7px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top;min-width:150px}#modeFind .cmpt th:first-child,#modeFind .cmpt td:first-child{min-width:120px;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}#modeFind .cmpt td.best{background:var(--green-t);font-weight:600}#modeFind .cmpt .rm{border:0;background:none;cursor:pointer;color:var(--muted);font-size:16px}
+/* polish: toolbar wraps instead of overflowing; extra detail facts get quiet dividers; bigger touch targets on phones */
+#modeFind .mt{flex-wrap:wrap;row-gap:8px}
+#modeFind .mt select{width:auto;max-width:100%}
+#modeFind .mt label{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;margin:0}
+#modeFind .mt b{margin-right:4px}
+#modeFind .rd .asg,#modeFind .rd .fld,#modeFind .rd .cen,#modeFind .rd .hoap,#modeFind .rd .hoa,#modeFind .rd .pc{margin-top:10px;padding-top:8px;border-top:1px dashed var(--border)}
+.phc .phh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:14px}
+.phc .pht{display:flex;gap:14px}
+.phc .phtab{background:none;border:0;border-bottom:2px solid transparent;padding:2px 0;font:inherit;font-size:13px;color:var(--muted);cursor:pointer}
+.phc .phtab.on{color:var(--navy);border-bottom-color:var(--gold,#e0b66e);font-weight:600}
+.phc .phr{margin:8px 0 2px;font-size:15px;color:var(--text);min-height:40px}
+.phc .phr span{display:block;font-size:13px;color:var(--muted)}
+.phc .phsvg{width:100%;max-width:460px;height:auto;display:block;touch-action:pan-y;cursor:crosshair;user-select:none}
+.phc .ax{font-size:10px;fill:#5b6078;font-family:inherit}
+#modeFind .rd .hint{line-height:1.45}
+#modeFind .res:hover{border-color:var(--navy4)}
+#modeFind .rh:focus-visible{outline:2px solid var(--navy2);outline-offset:-2px}
+#fdWorMsg:empty,#fdDrawMsg:empty,#fdLive:empty{display:none}
+@media(max-width:700px){.mv-pre{padding:10px 14px;font-size:14px}#modeFind select,#modeFind input[type=search]{padding:11px 10px}#modeFind .rh img,#modeFind .pwrap{width:92px;height:84px}#modeFind .cmpt th,#modeFind .cmpt td{min-width:130px}#modeFind .lk a{display:inline-block;margin:0 14px 8px 0}}
+#fdMore{display:block;margin:6px auto 0;padding:9px 18px;border:1px solid var(--border2);background:var(--surface);border-radius:var(--r-ctl);font:inherit;cursor:pointer}
+
+
+.mv-sc{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--border);font-size:15px;align-items:flex-start;}
+.mv-sc b{font-weight:600;}
+.mv-sc .r{text-align:right;font-family:var(--M);font-size:13px;}
+</style>
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="wm.css">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg"><meta property="og:type" content="website"><meta property="og:site_name" content="Wake Mapped"><meta property="og:title" content="Moving to Wake: look up an address or compare communities | Wake Mapped"><meta property="og:description" content="Look up any Wake County address, or compare 5,500 communities by street safety, schools, groceries, flood zone and new construction nearby."><meta property="og:image" content="https://wakemapped.vercel.app/img/og.png"><meta property="og:image:alt" content="Wake Mapped logo, a W shaped like a road with a gold center line"><meta name="twitter:card" content="summary_large_image">
+</head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="wm-nav"><div class="in"><a class="wm-brand" href="index.html"><svg class="wm-mark" viewBox="-20 -40 1072 825" aria-hidden="true"><g transform="translate(0,745) scale(1,-1)"><path d="M206 0 11 745H179L326 121H281L436 745H596L751 121H706L853 745H1021L826 0H646L490 600H542L386 0Z" fill="#e0b66e"/><clipPath id="w"><path d="M206 0 11 745H179L326 121H281L436 745H596L751 121H706L853 745H1021L826 0H646L490 600H542L386 0Z"/></clipPath><polyline clip-path="url(#w)" points="95,760 296,30 516,720 736,30 937,760" fill="none" stroke="#14214f" stroke-width="40" stroke-dasharray="130 80"/></g></svg><span>Wake Mapped</span></a><button class="wm-menu" type="button" aria-label="Menu" onclick="this.closest('.wm-nav').classList.toggle('open')">Menu</button><nav class="wm-links" aria-label="Main"><a href="index.html">Home</a><a href="risk-model.html">Safety map</a><a href="moving.html" class="on" aria-current="page">Moving to Wake</a><a href="whats-being-built.html">Development</a><a href="research.html">Research</a><a href="about.html">About</a></nav></div></header><div id="main" tabindex="-1"></div>
+
+
+
+
+<div class="main">
+  
+  <div class="wrap">
+    <div class="mv-mode" role="tablist" aria-label="Moving to Wake"><button type="button" id="tabAddr" class="on" role="tab">Look up an address</button><button type="button" id="tabFind" role="tab">Find a community</button></div>
+    <div id="modeAddr">
+    
+    <h1 class="hero-title" style="font-size:34px;max-width:720px;">What is it like around an address?</h1>
+    <p class="hero-sub" style="max-width:640px;">Type an address or click the map to see schools, parks, construction and street safety around it.</p>
+
+    <div class="mv-search">
+      <input id="addr" type="text" placeholder="Start typing an address, e.g. 73 Hunter St" aria-label="Street address" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div id="sugg" class="mv-sugg" role="listbox"></div>
+    </div>
+    <div class="mv-hint">Street address only, no city or state needed. Covers Wake County. Or click the map below to pin a spot, and drag the pin to move it.</div>
+    <div class="mv-priv">Searches use Wake County's public records. Wake Mapped does not save addresses or locations, only a count of lookups.</div>
+    <div id="status" class="mv-status" role="status"></div>
+
+    <div class="mv-card" style="margin-bottom:14px;">
+      <div id="mvMap"></div>
+      <div class="mv-legend"><span><i style="background:#1b2d5e"></i>Pin</span><span><i style="background:#2a7d4f"></i>School</span><span><i style="background:#7a4fb5"></i>Project being built</span><span><i style="background:#b9a3d9"></i>New or proposed neighborhood</span><span><i style="background:#5c0d0d"></i>Street in the top 1%</span><span><i style="background:#c62a2a"></i>top 5%</span><span><i style="background:#dba0a0"></i>top 10%</span></div>
+    </div>
+
+    <div class="mv-card" id="cCompare" style="margin-bottom:14px;display:none;"></div>
+
+    <div id="results" style="display:none;">
+      <div class="mv-card" id="cLiv" style="margin-bottom:14px;"></div>
+      <div class="mv-card" id="cHomes" style="margin-bottom:14px;"></div>
+      <div class="mv-card" id="cFlood" style="margin-bottom:14px;"></div>
+      <div class="mv-card" id="cCommute" style="margin-bottom:14px;"></div>
+      <div class="mv-card" id="cParcel" style="margin-bottom:14px;"></div>
+      <div class="mv-card" id="cSchools" style="margin-bottom:14px;"></div>
+      <div class="mv-card" id="cBuilt" style="margin-bottom:14px;"></div>
+      <div class="mv-card" id="cSafety" style="margin-bottom:14px;"></div>
+      <div class="mv-note" id="cNotes"></div>
+    </div>
+
+    <div class="about-panel" style="margin-top:20px;">
+      <div class="about-title">How to read this</div>
+      <p class="about-text">The street score is a ranking. A street at percentile 99 has a higher road-design risk than 99% of Wake County streets, judged on speed limit, road type, length and nearby intersections, with no crash history in the score. The main limit is that it cannot see how many people walk there, so a high rank marks a street worth a closer look and does not predict a crash. Crash counts are reported pedestrian and bicycle crashes from 2007 to 2025, and the <a href="research.html#methodology">Methodology and sources</a> section lists the rest of the limits.</p>
+    </div>
+    </div>
+<div id="modeFind" hidden>
+<h1 class="hero-title" style="font-size:34px;max-width:760px;">Which Wake County communities fit you?</h1>
+<p class="hero-sub" style="max-width:680px;">Pick who you are planning for. I rank every subdivision in Wake County for you.</p>
+<div class="fbar">
+<div class="mv-presets" id="fdPre"></div><div class="mv-prenote" id="fdPreNote"></div>
+<div class="frow"><div style="grid-column:1/-1"><label for="fdQ">Search for a community by name</label><input id="fdQ" type="search" placeholder="e.g. Lake Castleberry, Weddington, Preston" autocomplete="off" style="width:100%;padding:9px;border:1px solid var(--border2);border-radius:var(--r-ctl);font:inherit"><div class="hint">Searching by name ignores the filters below, so any subdivision in the county can be found.</div></div></div>
+<div class="frow"><div><label for="fdTown">Town</label><select id="fdTown"><option value="">All of Wake County</option></select></div>
+<div><label for="fdGro">Grocery store within</label><select id="fdGro"><option value="0">Any distance</option><option value="0.5">0.5 mile</option><option value="1">1 mile</option><option value="2">2 miles</option></select></div></div>
+<details class="mv-det"><summary>More options</summary><div class="mv-detbody">
+<div class="mv-sub" style="margin:0 0 6px;">How much each counts (0 ignores it, 5 counts most)</div>
+<div class="fsl"><label for="wSafe">Street safety</label><input type="range" id="wSafe" min="0" max="5" value="3"><output></output>
+<label for="wSch">Schools</label><input type="range" id="wSch" min="0" max="5" value="3"><output></output>
+<label for="wGro">Groceries</label><input type="range" id="wGro" min="0" max="5" value="2"><output></output>
+<label for="wNew">Newer homes</label><input type="range" id="wNew" min="0" max="5" value="0"><output></output></div>
+<div class="frow" style="margin-top:12px">
+<div><label for="fdBud">Typical home price up to</label><select id="fdBud" data-k="bud"><option value="0">Any</option><option value="400000">$400,000</option><option value="500000">$500,000</option><option value="650000">$650,000</option><option value="800000">$800,000</option><option value="1000000">$1,000,000</option></select></div>
+<div><label for="fdSize">Minimum size</label><select id="fdSize"><option value="0">Any</option><option value="25" selected>25+ lots</option><option value="100">100+ lots</option><option value="300">300+ lots</option></select></div>
+<div><label for="fdYr">Built</label><select id="fdYr"><option value="0">Any year</option><option value="2000">2000 or later</option><option value="2012">2012 or later</option><option value="2020">2020 or later</option></select></div>
+<div><label for="fdSt">Include planned</label><select id="fdSt"><option value="E">No, existing only</option><option value="A">Yes</option></select></div>
+<div><label for="fdPark">Park within</label><select id="fdPark" data-k="park"><option value="0">Any</option><option value="0.5">0.5 mile</option><option value="1">1 mile</option><option value="2">2 miles</option></select></div>
+<div><label for="fdTrail">Trail within</label><select id="fdTrail" data-k="trail"><option value="0">Any</option><option value="0.5">0.5 mile</option><option value="1">1 mile</option><option value="2">2 miles</option></select></div>
+<div><label for="fdShop">Shopping within</label><select id="fdShop" data-k="shop"><option value="0">Any</option><option value="0.5">0.5 mile</option><option value="1">1 mile</option><option value="2">2 miles</option></select></div>
+<div><label for="fdSafe">Safer than <b id="fdSafeV">0</b>% of Wake</label><input type="range" id="fdSafe" min="0" max="90" step="5" value="0"></div></div>
+<div class="hint">Price, park, trail and shopping limits are checked live for your top 60 matches. Price uses recent sales where there are enough, otherwise tax-assessed value.</div>
+</div></details>
+</div>
+<div id="fdCmpPanel" class="fbar" hidden><div class="mt"><b>Compare communities</b><span style="flex:1"></span><button type="button" class="mv-pre" id="fdCmpPrint">Print or save as PDF</button><button type="button" class="mv-pre" id="fdCmpClose">Close</button></div><div class="cmpHead" id="fdCmpHead"></div><div style="overflow-x:auto"><table class="cmpt" id="fdCmpTbl"></table></div><div class="cmpHead" id="fdCmpFoot"></div></div>
+<div class="fres"><div class="fmapcol"><div class="mt"><b>Results <span id="fdCnt"></span></b><span style="flex:1"></span>
+<label for="fdSort" style="margin:0;font-weight:400;font-size:14px">Sort</label><select id="fdSort" style="width:auto;padding:6px 8px"><option value="fit">Best fit</option><option value="safe">Safest streets</option><option value="gro">Closest grocery</option><option value="new">Newest</option><option value="size">Largest</option><option value="price">Lowest price (live records)</option></select>
+<div class="seg" id="fdCm"><button data-v="fit" class="on">Fit</button><button data-v="safe">Crash risk</button></div><button type="button" class="mv-pre" id="fdShare">Copy link to these results</button><button type="button" class="mv-pre" id="fdDraw">Draw an area</button><button type="button" class="mv-pre" id="fdDrawClr" hidden>Clear area</button><label style="margin:0;font-weight:400;font-size:14px"><input type="checkbox" id="fdWor"> Places of worship</label><select id="fdDen" hidden aria-label="Denomination" style="width:auto;padding:6px 8px"></select></div>
+<div id="fdMap"></div><div class="hint" id="fdDrawMsg"></div><div class="hint" id="fdWorMsg"></div><div class="leg" id="fdLeg"></div><div class="hint" id="fdLive"></div></div>
+<div class="flist"><div id="fdList"></div><button id="fdMore" hidden>Show more</button></div></div>
+<div id="fdCmpBar" hidden><span id="fdCmpN"></span><button type="button" class="mv-pre" id="fdCmpOpen">Compare</button><button type="button" class="mv-pre" id="fdCmpClear">Clear</button></div>
+<p class="hint" style="margin-top:14px">How it works: each factor is ranked against all Wake County communities, and your fit is the weighted average of those ranks. Safety is the average crash-risk rank of streets in and around the subdivision. The school factor in the ranking uses the nearest schools (NC DPI results), because assigned zones can only be looked up one community at a time. Open a community or use Compare to see its assigned schools, read live from WCPSS. Images are aerial photos (Esri). Sources: Wake County subdivisions (CC BY 4.0), NC DPI, Wake Mapped model, Wake County GIS.</p>
+</div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="moving-data.js"></script>
+<script src="wake-schools-2025.js"></script>
+<script src="wake-zhvi.js"></script>
+<script src="wake-hoa.js"></script>
+<script>
+(function(){
+const D = window.MOVING;
+const MI = 1609.344;
+const SEG_R = 500;          // meters, "nearby streets"
+const BUILT_R = MI;         // 1 mile
+const FEED = "https://services1.arcgis.com/nry3yyvaEfskMEXA/arcgis/rest/services/Development/FeatureServer/0/query";
+const TOWN = {A:'Apex', C:'Cary', H:'Holly Springs', M:'Morrisville'};
+
+function hav(a,b,c,d){const R=6371000,t=Math.PI/180,dl=(c-a)*t,dn=(d-b)*t;
+  const x=Math.sin(dl/2)**2+Math.cos(a*t)*Math.cos(c*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x));}
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const mi = m => (m/MI).toFixed(1);
+
+function analyzeSafety(lat,lon){
+  const near=[];
+  let nearestAny=1e9;
+  D.seg.forEach(s=>{const d=hav(lat,lon,s[0],s[1]); if(d<nearestAny) nearestAny=d; if(d<=SEG_R) near.push({lat:s[0],lon:s[1],risk:s[2],name:s[3],hw:s[4],cc:s[5],fc:s[6],sc:s[7],town:s[8],d});});
+  const high=near.filter(s=>s.risk>=D.q.p90), elev=near.filter(s=>s.risk>=D.q.p75&&s.risk<D.q.p90);
+  const crashes=near.reduce((a,s)=>a+s.cc,0), fatal=near.reduce((a,s)=>a+s.fc,0), serious=near.reduce((a,s)=>a+s.sc,0);
+  const mean=near.length?near.reduce((a,s)=>a+s.risk,0)/near.length:null;
+  const towns={}; near.forEach(s=>towns[s.town]=(towns[s.town]||0)+1);
+  const topTown=Object.keys(towns).sort((a,b)=>towns[b]-towns[a])[0]||null;
+  const worst=near.slice().sort((a,b)=>b.risk-a.risk)[0]||null;
+  let label='No higher-risk streets flagged nearby', cls='t-g';
+  const sparse=near.length<8;
+  if(sparse){label='Limited street data near this address';cls='t-n';}
+  else if(high.length>=3){label='Several higher-risk streets nearby';cls='t-r';}
+  else if(high.length>=1){label='Some higher-risk streets nearby';cls='t-a';}
+  else if(elev.length>=3){label='Some elevated-risk streets nearby';cls='t-a';}
+  return {near,high,elev,crashes,fatal,serious,mean,topTown,worst,label,cls,nearestAny,sparse};
+}
+function analyzeSchools(lat,lon){
+  const all=D.sch.map(x=>({name:x[0],lv:x[1],lat:x[2],lon:x[3],prof:x[4],ccr:x[5],gr:x[6],gi:x[7],mag:x[8],d:hav(lat,lon,x[2],x[3])}))
+    .filter(x=>x.prof!=null);
+  const SPECIAL=/early college|stem early|college and career|leadership academy|score academy|flex high/i;
+  const pick=lv=>all.filter(x=>x.lv===lv&&!SPECIAL.test(x.name)).sort((a,b)=>a.d-b.d).slice(0,2);
+  return {E:pick('E'),M:pick('M'),H:pick('H'),all};
+}
+const GR={E:'Exceeded',M:'Met',N:'Not met'};
+const SX=n=>(window.WM_SCH||{})[n]||null;
+const schExtra=n=>{const x=SX(n);if(!x)return'';return (x[0]?` · State grade ${x[0]}${x[1]!=null?' ('+x[1]+')':''}`:'')+(x[2]!=null?` · ${x[2]}% graduate in 4 years`:'')};
+function schoolRow(x,tag){
+  const t=x.prof>=75?'t-g':x.prof>=60?'t-a':'t-r';
+  return `<div class="mv-sc"><span><b>${esc(x.name)}</b>${tag?`<span class="mv-tag t-n">${esc(tag)}</span>`:''}<br><small style="color:var(--muted)">${x.d!=null?mi(x.d)+' mi away · ':''}Growth: ${esc(GR[x.gr]||'n/a')}${esc(schExtra(x.name))}</small></span><span class="r">${x.prof.toFixed(0)}% proficient<span class="mv-tag ${t}">${x.prof>=75?'Strong':x.prof>=60?'Mixed':'Low'}</span></span></div>`;
+}
+const ATT="https://services2.arcgis.com/oqISN6Dt6ax5xklN/arcgis/rest/services/base_attendance_areas_current_/FeatureServer/0/query";
+async function fetchAssigned(lat,lon){
+  const u=`${ATT}?geometry=${lon},${lat}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=schl_name,g_lvl&returnGeometry=false&f=json`;
+  const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),7000);
+  try{const r=await fetch(u,{signal:ctl.signal}); if(!r.ok) throw 0; const j=await r.json(); if(j.error) throw 0; return (j.features||[]).map(f=>f.attributes);}catch(e){return null;}finally{clearTimeout(t);}
+}
+const nameKey=n=>String(n||'').toLowerCase().replace(/\b(school|elementary|middle|high)\b/g,'').replace(/[^a-z0-9]/g,'');
+function matchSchool(an,all){
+  const k=nameKey(an), lvl=/high/i.test(an)?'H':/middle/i.test(an)?'M':'E';
+  return all.find(x=>x.lv===lvl&&nameKey(x.name)===k)||all.find(x=>nameKey(x.name)===k)||null;
+}
+function renderSchools(sc,assigned,lat,lon){
+  let h=`<div class="mv-h">School ratings</div><div class="mv-sub">NC DPI ${esc(D.schYear)} results: percent of students at grade level (Level 3 or above) on state tests, plus EVAAS growth status. The state A-F school performance grade and, for high schools, the 4-year graduation rate (2024-25) are shown where NC DPI published them. The percent proficient is state test results.</div>`;
+  if(assigned&&assigned.length){
+    const rows=assigned.map(a=>{const m=matchSchool(a.schl_name,sc.all);return m?schoolRow({...m,d:hav(lat,lon,m.lat,m.lon)},'Assigned'):`<div class="mv-sc"><span><b>${esc(a.schl_name)}</b><span class="mv-tag t-n">Assigned</span></span><span class="r">No rating found</span></div>`;});
+    h+=`<div class="mv-sub" style="margin-top:6px;"><b>Assigned schools</b> (WCPSS base attendance zones; confirm with WCPSS before relying on this)</div>`+rows.join('');
+  } else if(assigned===null) h+=`<div class="mv-sub">Assigned-school lookup was unavailable, so only the closest schools are shown.</div>`;
+  h+=`<div class="mv-sub" style="margin-top:12px;"><b>Closest schools</b></div>`;
+  [['Elementary',sc.E],['Middle',sc.M],['High',sc.H]].forEach(([n,list])=>{list.forEach((x,i)=>{h+=schoolRow(x,i===0?n:'');});});
+  return h;
+}
+function analyzeBuilt(lat,lon,list){
+  return list.filter(p=>p.lat!=null&&p.lng!=null).map(p=>({...p,d:hav(lat,lon,p.lat,p.lng)})).filter(p=>p.d<=BUILT_R).sort((a,b)=>a.d-b.d);
+}
+function normStatus(s){s=(s||'').toLowerCase();if(s.includes('construct'))return 'Under construction';if(s.includes('approv'))return 'Approved';if(s.includes('review')||s.includes('submit'))return 'In review';return s?s.replace(/^./,c=>c.toUpperCase()):'Status unknown';}
+function snapshotDev(){return D.dev.map(r=>({name:r[0]||'Unnamed project',type:r[1],status:normStatus(r[2]),url:(r[3]||'').trim()||null,lat:r[5],lng:r[6]}));}
+async function liveDev(){
+  const url=`${FEED}?where=1=1&outFields=Name,Type,Status,More_Info&f=json&returnCentroid=true&returnGeometry=false&outSR=4326&resultRecordCount=1000`;
+  const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),7000);
+  try{const r=await fetch(url,{signal:ctl.signal}); if(!r.ok) throw 0; const j=await r.json(); if(!j.features||!j.features.length) throw 0;
+    return {live:true,list:j.features.map(f=>({name:(f.attributes.Name||'Unnamed project').trim(),type:f.attributes.Type,status:normStatus(f.attributes.Status),url:f.attributes.More_Info||null,lat:f.centroid?f.centroid.y:null,lng:f.centroid?f.centroid.x:null}))};
+  }catch(e){return {live:false,list:snapshotDev()};} finally{clearTimeout(t);}
+}
+function scoreCls(t){return t>=75?'t-g':t>=62?'t-a':'t-r';}
+function barColor(p){return p>=.75?'#2a7d4f':p>=.5?'#b8650a':'#c0392b';}
+
+let RPDATA=null, RPLOAD=null;
+function loadRP(){ if(!RPLOAD) RPLOAD=fetch('wake-risk-points.json').then(r=>r.ok?r.json():null).then(j=>{RPDATA=j;return j;}).catch(()=>null); return RPLOAD; }
+// County-wide road-design percentile for each named street within SEG_R metres. Same file and same bands as the Safety map.
+function streetPercentiles(lat,lon){
+  const j=RPDATA; if(!j) return null;
+  const P=j.p, kx=Math.cos(lat*Math.PI/180), a0=Math.round((lat-j.lat0)*1e5), b0=Math.round((lon-j.lon0)*1e5);
+  const span=Math.ceil(SEG_R/1.11)+2, by=new Map();
+  for(let i=0;i<P.length;i+=4){
+    const da=P[i]-a0; if(da>span||da<-span) continue;
+    const db=P[i+1]-b0; if(db*kx>span||db*kx<-span) continue;
+    if(Math.hypot(da*1.11,db*1.11*kx)>SEG_R) continue;
+    const nid=P[i+3]; if(!nid) continue;
+    const cur=by.get(nid);
+    if(!cur||P[i+2]>cur.pct) by.set(nid,{pct:P[i+2],lat:j.lat0+P[i]/1e5,lon:j.lon0+P[i+1]/1e5,name:j.names[nid-1]});
+  }
+  const streets=[...by.values()].sort((x,y)=>y.pct-x.pct);
+  const n1=streets.filter(x=>x.pct>=99).length, n5=streets.filter(x=>x.pct>=95&&x.pct<99).length, n10=streets.filter(x=>x.pct>=90&&x.pct<95).length;
+  return {streets,n1,n5,n10,flagged:n1+n5+n10,worst:streets[0]||null};
+}
+const SFX={ST:'Street',AVE:'Avenue',RD:'Road',DR:'Drive',LN:'Lane',CT:'Court',BLVD:'Boulevard',CIR:'Circle',PL:'Place',PKWY:'Parkway',HWY:'Highway',TRL:'Trail',TER:'Terrace',PT:'Point',XING:'Crossing',RDG:'Ridge'}, DIR={N:'North',S:'South',E:'East',W:'West'};
+function titleCase(t){const w=String(t||'').trim().split(/\s+/).filter(Boolean); if(!w.length) return '';
+  return w.map((x,i)=>{const u=x.toUpperCase(); if(i===w.length-1&&i>0&&SFX[u]) return SFX[u]; if(i===0&&w.length>2&&DIR[u]) return DIR[u]; return x.charAt(0).toUpperCase()+x.slice(1).toLowerCase();}).join(' ');}
+function renderSafety(a,ex){
+  const rp=a.rp;
+  if(!rp) return `<div class="mv-h">Street safety screening</div><div class="mv-sub">Street scores did not load. Check your connection and try again.</div>`;
+  const sparse=rp.streets.length<8; let label,cls;
+  if(sparse){label='Limited street data near this address';cls='t-n';}
+  else if(rp.flagged>=3){label='Several streets in the top 10% nearby';cls='t-r';}
+  else if(rp.flagged>=1){label='Some streets in the top 10% nearby';cls='t-a';}
+  else {label='No streets in the top 10% nearby';cls='t-g';}
+  let h=`<div class="mv-h">Street safety screening</div><div class="mv-big">${sparse?'Not enough data':rp.flagged+' in the top 10%'}</div>
+  <div class="mv-sub"><span class="mv-tag ${cls}">${esc(label)}</span><br>Within about ${(SEG_R/MI).toFixed(2)} miles (${SEG_R} m) of this address. Each street is counted once, in its highest band.</div>
+  <div class="mv-row"><b>Named streets checked</b><span class="v">${rp.streets.length}</span></div>
+  <div class="mv-row"><b>Streets in the top 1%</b><span class="v">${rp.n1}</span></div>
+  <div class="mv-row"><b>Streets in the top 5%</b><span class="v">${rp.n5}</span></div>
+  <div class="mv-row"><b>Streets in the top 10%</b><span class="v">${rp.n10}</span></div>`;
+  if(a.near.length) h+=`<div class="mv-row"><b>Reported ped/bike crashes</b><span class="v">${a.crashes}${a.fatal?` (${a.fatal} fatal`:''}${a.fatal&&a.serious?', ':(a.fatal?'':'')}${a.serious?(a.fatal?'':' (')+a.serious+' serious':''}${(a.fatal||a.serious)?')':''}</span></div>`;
+  else if(ex&&ex.crash){const c=ex.crash; h+=`<div class="mv-row"><b>Reported ped/bike crashes (about a quarter mile)</b><span class="v">${c.n}${c.fatal||c.serious?` (${c.fatal} fatal, ${c.serious} serious)`:''}</span></div>`;}
+  if(rp.worst) h+=`<div class="mv-row"><b>Highest-ranked street nearby</b><span class="v">${esc(titleCase(rp.worst.name))}, percentile ${rp.worst.pct}</span></div>`;
+  if(sparse) h+=`<div class="mv-sub" style="margin-top:10px;color:var(--amber);">Only ${rp.streets.length} named streets are within ${SEG_R} m, so this summary may be incomplete.</div>`;
+  return h;
+}
+function renderBuilt(list,live,pipe,apexArea){
+  let h=`<div class="mv-h">Being built within 1 mile</div><div class="mv-sub">${live?'Live from the Town of Apex development feed.':'Snapshot from '+esc(D.devDate)+' (live feed was unavailable).'} The Town feed covers Apex only; other towns are on the What's Being Built page.</div>`;
+  if(!list.length) return h+`<div class="mv-row"><b>${apexArea?"No projects in the Town's feed within 1 mile of this address.":"The Town of Apex feed does not cover this area."}</b></div>`+renderPipe(pipe);
+  const con=list.filter(p=>p.status==='Under construction').length;
+  h+=`<div class="mv-row"><b>${list.length} project${list.length>1?'s':''}, ${con} under construction</b><span class="v"></span></div><div class="mv-list">`;
+  list.slice(0,10).forEach(p=>{const t=p.status==='Under construction'?'t-a':p.status==='Approved'?'t-n':'t-g';
+    h+=`<div class="mv-row"><b>${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a>`:esc(p.name)}</b><span class="v">${mi(p.d)} mi · ${esc(p.type||'')}<span class="mv-tag ${t}">${esc(p.status)}</span></span></div>`;});
+  if(list.length>10) h+=`<div class="mv-sub" style="margin-top:8px;">Showing the 10 closest of ${list.length}.</div>`;
+  return h+'</div>'+renderPipe(pipe);
+}
+function renderPipe(pipe){
+  if(!pipe) return '';
+  let h=`<div class="mv-sub" style="margin-top:14px;"><b>Proposed subdivisions anywhere in Wake County within 1 mile</b> (Wake County preliminary plats; these may be early or never built)</div>`;
+  if(!pipe.length) return h+`<div class="mv-row"><b>None found within 1 mile.</b></div>`;
+  pipe.slice(0,6).forEach(p=>{h+=`<div class="mv-row"><b>${esc(String(p.name||'').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()))}</b><span class="v">${mi(p.d)} mi · ${esc(String(p.jur||'').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()))}${p.lots?' · '+p.lots+' lots':''}</span></div>`;});
+  return h;
+}
+// ---- Parcel facts (Wake County tax parcels, public record) ----
+const PARCEL="https://maps.wake.gov/arcgis/rest/services/Property/Parcels/MapServer/0/query";
+const PF="SITE_ADDRESS,STNUM,STNAME,CITY_DECODE,PLANNING_JURISDICTION,YEAR_BUILT,HEATEDAREA,BLDG_VAL,LAND_VAL,TOTAL_VALUE_ASSD,TOTSALPRICE,SALE_DATE,DESIGN_STYLE_DECODE,TYPE_USE_DECODE,LAND_CLASS_DECODE,TOTUNITS";
+async function fetchParcel(lat,lon,matched){
+  const first=(String(matched||'').split(',')[0]||'').toUpperCase().replace(/[^A-Z0-9 ]/g,'').trim();
+  const num=(first.match(/^(\d+)\s/)||[])[1];
+  if(!num){ try{ const u0=`${PARCEL}?geometry=${lon},${lat}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=${PF}&returnGeometry=false&f=json`; const j0=await (await fetch(u0)).json(); const l0=(j0.features||[]).map(f=>f.attributes); return {ok:true,hit:l0[0]||null,count:l0.length,pin:true}; }catch(e){return {ok:false};} }
+  // Look up by street number within 3 km, then confirm the street name. This does not depend on where the geocoder dropped the point.
+  const u=`${PARCEL}?where=${encodeURIComponent("SITE_ADDRESS LIKE '"+num+" %'")}&geometry=${lon},${lat}&geometryType=esriGeometryPoint&inSR=4326&distance=3000&units=esriSRUnit_Meter&spatialRel=esriSpatialRelIntersects&outFields=${PF}&returnGeometry=false&f=json`;
+  const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),8000);
+  try{
+    const r=await fetch(u,{signal:ctl.signal}); if(!r.ok) throw 0; const j=await r.json(); if(j.error) throw 0;
+    const list=(j.features||[]).map(f=>f.attributes);
+    const norm=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9 ]/g,'').replace(/\s+/g,' ').trim();
+    let hit=list.find(a=>norm(a.SITE_ADDRESS)===first);
+    if(!hit) hit=list.find(a=>a.STNAME&&first.includes(norm(a.STNAME)));
+    return {ok:true,hit:hit||null,count:list.length};
+  }catch(e){return {ok:false};}finally{clearTimeout(t);}
+}
+const money=v=>v==null||v===0?'n/a':'$'+Math.round(v).toLocaleString('en-US');
+function renderParcel(p){
+  let h=`<div class="mv-h">Property facts</div>`;
+  if(!p.ok) return h+`<div class="mv-sub">Wake County property records could not be reached right now. Try again later.</div>`;
+  if(!p.hit) return h+`<div class="mv-sub">No Wake County tax parcel was matched to this exact street number (${p.count} nearby). This can happen with new construction, unit numbers, or locations outside Wake County. We do not show a neighbor's data.</div>`;
+  const a=p.hit, row=(k,v)=>v==null||v===''?'':`<div class="mv-row"><b>${k}</b><span class="v">${esc(v)}</span></div>`;
+  const sale=a.TOTSALPRICE?`${money(a.TOTSALPRICE)}${a.SALE_DATE?' on '+new Date(a.SALE_DATE).toLocaleDateString('en-US',{year:'numeric',month:'short',timeZone:'UTC'}):''}`:null;
+  const res=/resid/i.test(a.LAND_CLASS_DECODE||'');
+  h+=`<div class="mv-sub">${esc(a.SITE_ADDRESS||'')} · ${esc(a.CITY_DECODE||'')} · Wake County tax record</div>`;
+  h+=row('Land use',a.LAND_CLASS_DECODE)+row('Year built',a.YEAR_BUILT||null)+row('Heated area',a.HEATEDAREA?Math.round(a.HEATEDAREA).toLocaleString('en-US')+' sq ft':null)+row('Style',a.DESIGN_STYLE_DECODE)+row('Units on parcel',a.TOTUNITS||null)+row('Building value (assessed)',a.BLDG_VAL?money(a.BLDG_VAL):null)+row('Land value (assessed)',a.LAND_VAL?money(a.LAND_VAL):null)+row('Total assessed value',a.TOTAL_VALUE_ASSD?money(a.TOTAL_VALUE_ASSD):null)+row('Last recorded sale',sale);
+  if(!res) h+=`<div class="mv-sub" style="margin-top:8px;color:var(--amber);">This parcel is not residential, so heated area and style may describe a commercial building.</div>`;
+  return h+`<div class="mv-sub" style="margin-top:8px;font-size:13px;">Assessed values are for property tax and are not market prices. Source: Wake County GIS parcels (CC BY 4.0). Owner names are not shown.</div>`;
+}
+const clamp=v=>Math.max(0,Math.min(100,v));
+const FACT=[
+  {k:'safety',g:'Safety and schools',label:'Street safety',def:5,hint:'Fewer higher-risk streets nearby'},
+  {k:'schools',g:'Safety and schools',label:'School quality',def:4,hint:'Higher test proficiency at nearby schools'},
+  {k:'quiet',g:'Land and community',label:'Quiet surroundings',def:4,hint:'Away from major roads and rail, with low housing density'},
+  {k:'resfeel',g:'Land and community',label:'Residential feel',def:3,hint:'Mostly homes, not commercial or industrial'},
+  {k:'parks',g:'Outdoors',label:'Parks',def:3,hint:'Closer to a park or open space'},
+  {k:'trails',g:'Outdoors',label:'Trails and greenways',def:3,hint:'Close to the American Tobacco Trail or a greenway'},
+  {k:'grocery',g:'Daily needs',label:'Supermarkets',def:3,hint:'Closer to a supermarket'},
+  {k:'intl',g:'Daily needs',label:'International and specialty food',def:1,hint:'Closer to an international or specialty grocer'},
+  {k:'retail',g:'Daily needs',label:'Shopping',def:2,hint:'Closer to a retail or shopping center'},
+  {k:'health',g:'Daily needs',label:'Healthcare',def:3,hint:'Closer to a medical center'},
+  {k:'growth',g:'Growth',label:'Proposed development nearby',def:0,hint:'More proposed subdivisions within 1 mile. Off by default because some people want growth and some do not'},
+  {k:'calm',g:'Growth',label:'Low construction disruption',def:1,hint:'Fewer projects under construction within 1 mile'}
+];
+const W={}; FACT.forEach(f=>W[f.k]=f.def);
+const PRESETS=[
+ {n:'Family',w:[5,5,4,4,4,2,3,1,2,4,1,3],t:'Safety, schools, quiet and parks count most.'},
+ {n:'Commuter',w:[3,1,2,2,1,1,4,1,4,2,3,2],t:'Errands and shopping close to home count most. Commute time is in its own card below.'},
+ {n:'Student',w:[4,0,1,1,2,3,4,4,5,1,3,1],t:'Shops, groceries (including international), trails and safety count most. Schools are ignored.'},
+ {n:'Retiree',w:[5,0,5,4,3,3,4,1,2,5,0,4],t:'Safe, quiet streets with healthcare and groceries close by.'},
+ {n:'Outdoors',w:[3,1,5,3,5,5,3,2,2,2,1,4],t:'Parks, trails and quiet count most.'}];
+
+function nearestOf(list,lat,lon,la,lo){let best=null;list.forEach(x=>{const d=hav(lat,lon,x[la],x[lo]);if(!best||d<best.d)best={x,d};});return best;}
+// distance in meters from a point to a set of polylines (paths of [lon,lat] pairs)
+function distToPaths(lat,lon,paths){
+  const k=Math.cos(lat*Math.PI/180), m=111320; let best=Infinity;
+  paths.forEach(p=>{for(let i=0;i<p.length-1;i++){
+    const ax=(p[i][0]-lon)*k*m, ay=(p[i][1]-lat)*m, bx=(p[i+1][0]-lon)*k*m, by=(p[i+1][1]-lat)*m;
+    const dx=bx-ax, dy=by-ay, L=dx*dx+dy*dy; let tt=L?-(ax*dx+ay*dy)/L:0; tt=Math.max(0,Math.min(1,tt));
+    const d=Math.hypot(ax+tt*dx, ay+tt*dy); if(d<best) best=d;}
+    if(p.length===1){const d=Math.hypot((p[0][0]-lon)*k*m,(p[0][1]-lat)*m); if(d<best) best=d;}});
+  return best;
+}
+// ---- live data from Wake County GIS (one county-wide source) and FEMA. Every piece is optional: if one fails, only that factor drops out. ----
+const TOWNGIS="https://services1.arcgis.com/nry3yyvaEfskMEXA/arcgis/rest/services/";
+const WAKE="https://maps.wake.gov/arcgis/rest/services/";
+async function gj(url,ms){const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),ms||8000);try{const r=await fetch(url,{signal:ctl.signal});if(!r.ok)throw 0;const j=await r.json();if(j.error)throw 0;return j;}catch(e){return null;}finally{clearTimeout(t);}}
+// distance in meters from a point to polygon rings: 0 if the point is inside, otherwise distance to the nearest edge
+function distToRings(lat,lon,rings){
+  for(const r of rings){let inside=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const xi=r[i][0],yi=r[i][1],xj=r[j][0],yj=r[j][1];if(((yi>lat)!==(yj>lat))&&(lon<(xj-xi)*(lat-yi)/(yj-yi)+xi))inside=!inside;}if(inside)return 0;}
+  return distToPaths(lat,lon,rings);
+}
+function featDist(lat,lon,f){const g=f.geometry||{};return g.rings?distToRings(lat,lon,g.rings):g.paths?distToPaths(lat,lon,g.paths):Infinity;}
+function featCenter(f){const g=f.geometry||{};const pts=(g.rings&&g.rings[0])||(g.paths&&g.paths[0])||[];if(!pts.length)return null;let x=0,y=0;pts.forEach(p=>{x+=p[0];y+=p[1];});return [y/pts.length,x/pts.length];}
+function nearestFeat(lat,lon,j){let best=null;((j&&j.features)||[]).forEach(f=>{const d=featDist(lat,lon,f);if(d<(best?best.d:Infinity))best={d,a:f.attributes,f};});return best;}
+// a store name from the bundled grocery list when one is within 300 m of a Wake County parcel (parcel records have no business names)
+function storeName(f){const c=featCenter(f);if(!c)return null;const b=nearestOf(D.grocery,c[0],c[1],1,2);return b&&b.d<=300?b.x[0]:null;}
+const NM_URL='https://services.arcgis.com/NuWFvHYDMVmmxMeM/arcgis/rest/services/NCDOT_NonMotoristCrashes/FeatureServer/0';
+async function fetchCrashes(lat,lon){
+  const j=await gj(`${NM_URL}/query?where=${encodeURIComponent("County='Wake'")}&geometry=${lon},${lat}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=400&units=esriSRUnit_Meter&outFields=CrashSevr,CrashYear&returnGeometry=false&f=json`,10000);
+  if(!j||!j.features) return null;
+  let w=0,fatal=0,serious=0; j.features.forEach(f=>{const s=f.attributes.CrashSevr||''; w+=/^K/.test(s)?10:/^A/.test(s)?5:/^B/.test(s)?2:/^C/.test(s)?1:.5; if(/^K/.test(s))fatal++; else if(/^A/.test(s))serious++;});
+  return {n:j.features.length,w,fatal,serious};
+}
+// Construction nearby: only towns that publish an "under construction" status can be counted.
+const UC_FEEDS=[
+  {t:'Apex',u:'https://services1.arcgis.com/nry3yyvaEfskMEXA/arcgis/rest/services/Development/FeatureServer/0',uc:"Status='Under Construction'"},
+  {t:'Morrisville',u:'https://services.arcgis.com/ud8kSLNkfBb9WX8U/arcgis/rest/services/Development_Projects/FeatureServer/0',uc:"STATUS='Under Construction'"},
+  {t:'Holly Springs',u:'https://gis.hollyspringsnc.us/ths_arcserver/rest/services/Planning/InteractiveDevelopment/MapServer/0',uc:"Status='Under Construction'"},
+  {t:'Fuquay-Varina',u:'https://gis1.fuquay-varina.org/server/rest/services/Public/Town_Information/MapServer/152',uc:"development_status='Under Construction'"},
+  {t:'Garner',u:'https://services1.arcgis.com/o3ok0s2woZDh8Saq/arcgis/rest/services/Active_Development_Projects/FeatureServer/0',uc:"Phase='Under Construction'"},
+  {t:'Wake Forest',u:'https://services1.arcgis.com/gqTCvanrwF2z2HEu/arcgis/rest/services/Under_Construction/FeatureServer/0',uc:"Project_Status='Open'"}
+];
+async function fetchUC(lat,lon){
+  const cnt=(f,where,d)=>gj(`${f.u}/query?where=${encodeURIComponent(where)}&geometry=${lon},${lat}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=${d}&units=esriSRUnit_Meter&returnCountOnly=true&f=json`,6500);
+  const res=await Promise.all(UC_FEEDS.map(async f=>{const [u,a]=await Promise.all([cnt(f,f.uc,1609),cnt(f,'1=1',2500)]); return {t:f.t,uc:u&&u.count!=null?u.count:null,any:a&&a.count!=null?a.count:null};}));
+  const covered=res.filter(r=>r.any>0&&r.uc!=null);
+  if(!covered.length) return {covered:false};
+  return {covered:true,n:res.reduce((q,r)=>q+(r.uc||0),0),towns:covered.map(r=>r.t)};
+}
+async function fetchExtras(lat,lon){
+  const Q=(path,where,d,fields,geom,ms)=>gj(`${WAKE}${path}/query?where=${encodeURIComponent(where||'1=1')}&geometry=${lon},${lat}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&units=esriSRUnit_Meter&outSR=4326${d?'&distance='+d:''}&outFields=${fields}&returnGeometry=${geom!==false}${geom!==false?'&maxAllowableOffset=0.0003':''}&f=json`,ms||10000);
+  const PA='Property/Parcels/MapServer/0', TU=v=>`TYPE_USE_DECODE IN (${v.map(x=>"'"+x+"'").join(',')})`, TR='Transportation/Transportation/FeatureServer/', SUB='Planning/Subdivisions/MapServer/0';
+  const [crash,uc,green,park,rail,hwy,maj,sup,shop,hosp,med,par,sub,pipe,fl]=await Promise.all([
+    fetchCrashes(lat,lon), fetchUC(lat,lon),
+    Q('OpenSpace/Greenways/MapServer/0',"(TRAIL_STATUS IS NULL OR (UPPER(TRAIL_STATUS) NOT LIKE '%PLAN%' AND UPPER(TRAIL_STATUS) NOT LIKE '%PROPOS%' AND UPPER(TRAIL_STATUS) NOT LIKE '%FUTURE%' AND UPPER(TRAIL_STATUS) NOT LIKE '%UNDER%'))",3300,'TRAIL_NAME,CORRIDOR_NAME'),
+    Q('OpenSpace/OpenSpace/MapServer/0',"TYPE='PARK' AND NAME NOT LIKE 'Future%'",6000,'NAME,JURISDICTION'),
+    Q(TR+'2',"TRACK_TYPE='Active'",1500,'TRACK_OWNER'),
+    Q(TR+'4','1=1',1500,'CARTONAME,CLASSNAME'),
+    Q(TR+'3',"CLASSNAME='STATE'",1200,'CARTONAME,CLASSNAME'),
+    Q(PA,TU(['SUPR MKT']),10000,'SITE_ADDRESS,CITY_DECODE'),
+    Q(PA,TU(['NBHD S/C','COMM S/C','REG MALL']),6000,'SITE_ADDRESS,CITY_DECODE,TYPE_USE_DECODE'),
+    Q(PA,TU(['HOSPITAL']),16000,'SITE_ADDRESS,CITY_DECODE'),
+    Q(PA,TU(['MED OFC GROSS','CLINIC']),5000,'SITE_ADDRESS,CITY_DECODE'),
+    Q(PA,'1=1',400,'LAND_CLASS_DECODE,TOTAL_VALUE_ASSD,HEATEDAREA,YEAR_BUILT,TOTSALPRICE,SALE_DATE',false,12000),
+    Q(SUB,'1=1',0,'NAME,JURISDICTION,LOTS,ACRES,STATUS,APPROVDATE',false),
+    Q(SUB,"STATUS<>'EXISTING'",1609,'NAME,JURISDICTION,LOTS,STATUS'),
+    gj(`https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query?where=1%3D1&geometry=${lon},${lat}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=FLD_ZONE,ZONE_SUBTY,SFHA_TF&returnGeometry=false&f=json`,10000)
+  ]);
+  const ex={crash:crash||null,uc:uc||null};
+  if(fl){ const a=(fl.features||[]).map(f=>f.attributes); const hit=a.find(x=>x.SFHA_TF==='T')||a[0]; ex.flood=hit?{zone:hit.FLD_ZONE,sub:hit.ZONE_SUBTY,sfha:hit.SFHA_TF==='T'}:{zone:null}; }
+  if(green){const b=nearestFeat(lat,lon,green); ex.trail=b?{d:b.d,name:b.a.TRAIL_NAME&&b.a.TRAIL_NAME.trim()||b.a.CORRIDOR_NAME||'Greenway'}:{d:null,name:null};}
+  if(park){const b=nearestFeat(lat,lon,park); ex.park=b?{d:b.d,name:(b.a.NAME||'Park').trim(),jur:b.a.JURISDICTION}:{d:null};}
+  if(rail){const b=nearestFeat(lat,lon,rail); ex.rail=b?b.d:null;}
+  if(hwy||maj){ // major roads: highways count fully, state roads count as 1.4x farther away (they are quieter)
+    const h=nearestFeat(lat,lon,hwy), m=nearestFeat(lat,lon,maj); const c=[h&&{d:h.d,n:h.a.CARTONAME},m&&{d:m.d*1.4,n:m.a.CARTONAME}].filter(Boolean).sort((a,b)=>a.d-b.d)[0];
+    ex.roadD=c?{d:c.d,name:c.n}:{d:null};}
+  const poi=(j,pick)=>{if(!j)return undefined;const b=nearestFeat(lat,lon,j);return b?{d:b.d,name:pick(b),city:b.a.CITY_DECODE}:{d:null};};
+  ex.sup=poi(sup,b=>storeName(b.f)||'Supermarket at '+(b.a.SITE_ADDRESS||'').trim());
+  ex.shop=poi(shop,b=>(b.a.TYPE_USE_DECODE==='REG MALL'?'Mall':'Shopping center')+' at '+(b.a.SITE_ADDRESS||'').trim());
+  ex.hosp=poi(hosp,b=>'Hospital at '+(b.a.SITE_ADDRESS||'').trim());
+  ex.med=poi(med,b=>'Medical office at '+(b.a.SITE_ADDRESS||'').trim());
+  if(par){
+    const L=(par.features||[]).map(f=>f.attributes); ex.inWake=L.length>0;
+    const res=L.filter(a=>/^resid/i.test(a.LAND_CLASS_DECODE||'')); const vac=L.filter(a=>/vacant/i.test(a.LAND_CLASS_DECODE||''));
+    const built_=L.length-vac.length;
+    const med_=arr=>{const x=arr.filter(v=>v>0).sort((a,b)=>a-b);return x.length?x[Math.floor(x.length/2)]:null;};
+    const homes=res.filter(a=>a.HEATEDAREA>600&&a.TOTAL_VALUE_ASSD>50000);
+    const cut=Date.now()-3*365*86400000;
+    const sold=homes.filter(a=>a.TOTSALPRICE>50000&&a.SALE_DATE&&a.SALE_DATE>=cut);
+    ex.homes=homes.length>=8?{n:homes.length,assessed:med_(homes.map(a=>a.TOTAL_VALUE_ASSD)),size:med_(homes.map(a=>a.HEATEDAREA)),ppsf:med_(homes.map(a=>a.TOTAL_VALUE_ASSD/a.HEATEDAREA)),year:med_(homes.map(a=>a.YEAR_BUILT)),newShare:homes.filter(a=>a.YEAR_BUILT>=2015).length/homes.length,soldN:sold.length,sale:sold.length>=3?med_(sold.map(a=>a.TOTSALPRICE)):null}:null;
+    ex.parcels={n:L.length,res:res.length,share:built_>=8?res.length/built_:null,perKm2:L.length/0.503,capped:!!par.exceededTransferLimit};
+  }
+  if(sub){const a=sub.features&&sub.features[0]&&sub.features[0].attributes; ex.subdiv=a||null;}
+  if(pipe){ex.pipe=(pipe.features||[]).map(f=>({name:f.attributes.NAME,jur:f.attributes.JURISDICTION,lots:f.attributes.LOTS,d:featDist(lat,lon,f)})).filter(p=>p.d<=MI).sort((a,b)=>a.d-b.d);}
+  return ex;
+}
+const DEST=[['Research Triangle Park',35.8996,-78.8636],['RDU Airport',35.8776,-78.7875],['Downtown Raleigh',35.7796,-78.6382],['NC State',35.7847,-78.6821],['Downtown Cary',35.7915,-78.7811],['Downtown Durham',35.994,-78.8986],['UNC Chapel Hill',35.9049,-79.0469],['Duke',36.0014,-78.9382]];
+async function fetchCommute(lat,lon){
+  const coords=[[lon,lat],...DEST.map(d=>[d[2],d[1]])].map(c=>c[0]+','+c[1]).join(';');
+  const j=await gj(`https://router.project-osrm.org/table/v1/driving/${coords}?sources=0&annotations=duration,distance`,9000);
+  if(!j||j.code!=='Ok'||!j.durations) return null;
+  return DEST.map((d,i)=>({name:d[0],min:j.durations[0][i+1]/60,mi:j.distances[0][i+1]/MI})).filter(x=>isFinite(x.min));
+}
+function renderCommute(c){
+  let h=`<div class="mv-h">Commute</div>`;
+  if(!c) return h+`<div class="mv-sub">Drive times could not be loaded right now. They come from a free public routing service that is sometimes busy.</div>`;
+  h+=`<div class="mv-sub">Typical drive time with no traffic, from OpenStreetMap road data. Rush hour on NC-55, I-540 and US-1 can add a lot.</div>`;
+  c.forEach(x=>{h+=`<div class="mv-row"><b>${esc(x.name)}</b><span class="v">${Math.round(x.min)} min · ${x.mi.toFixed(0)} mi</span></div>`;});
+  return h;
+}
+function renderFlood(ex){
+  let h=`<div class="mv-h">Flood risk (FEMA)</div>`; const f=ex&&ex.flood;
+  if(!f) return h+`<div class="mv-sub">FEMA's flood map could not be reached right now. Check msc.fema.gov before buying.</div>`;
+  if(!f.zone) return h+`<div class="mv-sub">FEMA has no flood zone mapped at this exact point. That is not the same as safe, so check msc.fema.gov for the property.</div>`;
+  if(f.sfha) h+=`<div class="mv-sub"><span class="mv-tag t-a">In a high-risk flood zone (${esc(f.zone)})</span><br>FEMA marks this spot as a Special Flood Hazard Area. Lenders usually require flood insurance here. Ask for an elevation certificate.</div>`;
+  else h+=`<div class="mv-sub"><span class="mv-tag t-g">${/0\.2/.test(f.sub||'')?'Moderate flood hazard (shaded X)':'Minimal flood hazard (zone '+esc(f.zone)+')'}</span><br>Not in FEMA's high-risk zone. Flooding can still happen, especially from heavy rain on small creeks and storm drains.</div>`;
+  return h+`<div class="mv-sub" style="font-size:13px;">Source: FEMA National Flood Hazard Layer, checked at the pin. Map panels can be years old.</div>`;
+}
+const $0=v=>v==null?'n/a':'$'+Math.round(v).toLocaleString('en-US');
+function renderHomes(ex){
+  let h=`<div class="mv-h">Nearby homes</div>`;
+  const H=ex&&ex.homes;
+  if(!H) return h+`<div class="mv-sub">Not enough home records within a quarter mile, or Wake County records were unreachable.</div>`;
+  h+=`<div class="mv-sub">${H.n} homes within about a quarter mile (Wake County tax records). Assessed values are for property tax and usually trail market prices.</div>`;
+  const row=(k,v)=>v?`<div class="mv-row"><b>${k}</b><span class="v">${esc(v)}</span></div>`:'';
+  h+=row('Typical assessed value',$0(H.assessed))+row('Typical recent sale price',H.sale?`${$0(H.sale)} (${H.soldN} sales, last 3 years)`:`Too few recent sales (${H.soldN})`)+row('Typical home size',H.size?Math.round(H.size).toLocaleString('en-US')+' sq ft':null)+row('Assessed value per sq ft',H.ppsf?'$'+Math.round(H.ppsf):null)+row('Typical year built',H.year?String(Math.round(H.year)):null)+row('Built since 2015',Math.round(H.newShare*100)+'% of homes');
+  return h;
+}
+// Factor scores (0-100) computed at one exact location. A factor is null when there is not enough data.
+// Smooth distance decay: 100 right next to it, 50 at the half-distance h (miles), still above 0 far away.
+const decay=(dm,h)=>100/(1+Math.pow(dm/MI/h,1.5));
+function factorsAt(lat,lon,built,ex,assigned){
+  const a=analyzeSafety(lat,lon), sc=analyzeSchools(lat,lon), F={};
+  const wake=!ex||ex.inWake!==false;   // outside Wake County we only have schools
+  if((a.sparse||!a.near.length)&&wake&&ex&&ex.crash){const c=ex.crash; F.safety={v:clamp(100/(1+Math.pow(c.w/6,1.2))),n:`${c.n} ped/bike crash${c.n===1?'':'es'} within 0.25 mi since 2007${c.fatal?', '+c.fatal+' fatal':''} (reported crash history; the street model covers SW Wake only)`};}
+  else if(!a.sparse&&wake) F.safety={v:clamp(100*(1-a.mean/(D.q.p90*1.25))),n:(()=>{const q=streetPercentiles(lat,lon); return q?`${q.streets.length} named streets within ${SEG_R} m, ${q.flagged} in the top 10%`:`${a.near.length} street segments within ${SEG_R} m`;})()};
+  { // Schools: rank each school's state-test proficiency against all Wake schools of the same level (no invented curve).
+    const pr=x=>{const peers=D.sch.filter(y=>y[1]===x.lv&&y[4]!=null); return peers.length?100*peers.filter(y=>y[4]<x.prof).length/peers.length:null};
+    let used=[],label='';
+    if(assigned&&assigned.length){used=assigned.map(a=>matchSchool(a.schl_name,sc.all)).filter(x=>x&&x.prof!=null);label='Assigned (WCPSS zones)';}
+    if(!used.length){used=['E','M','H'].map(l=>sc[l][0]).filter(x=>x&&x.d<=4*MI);label=assigned===null||assigned===undefined?'Nearest, assignment unavailable':'Nearest';}
+    const ranks=used.map(pr).filter(v=>v!=null);
+    if(ranks.length){F.schools={v:ranks.reduce((q,v)=>q+v,0)/ranks.length,n:`${label}: ${used.map(x=>x.name.replace(/ (Elementary|Middle|High)(?: School)?$/,'')+' '+Math.round(x.prof)+'%').join(', ')} proficient. Score is the average rank among Wake schools of the same level.`};}
+  }
+  const ig=nearestOf(D.intl,lat,lon,1,2); if(wake&&ig&&ig.d<=8*MI) F.intl={v:clamp(decay(ig.d,4)),n:`${ig.x[0]}, ${(ig.d/MI).toFixed(1)} mi`};
+  const FAR=()=>0; // nothing found within the search range: zero, stated in the note
+  const mi1=d=>(d/MI).toFixed(1);
+  if(ex&&wake){
+    if(ex.sup!==undefined) F.grocery=ex.sup.d==null?{v:FAR(10000,1.5),n:'No supermarket within about 6 miles'}:{v:clamp(decay(ex.sup.d,1.5)),n:`${ex.sup.name} (${storeKind(ex.sup.name)}), ${mi1(ex.sup.d)} mi`};
+    else {const gr=nearestOf(D.grocery,lat,lon,1,2); if(gr.d<=6*MI) F.grocery={v:clamp(decay(gr.d,1.5)),n:`${gr.x[0]} (${storeKind(gr.x[0])}), ${mi1(gr.d)} mi`};}
+    if(ex.shop!==undefined) F.retail=ex.shop.d==null?{v:FAR(6000,1.5),n:'No shopping center within about 4 miles'}:{v:clamp(decay(ex.shop.d,1.5)),n:`${ex.shop.name}, ${mi1(ex.shop.d)} mi`};
+    if(ex.park!==undefined) F.parks=ex.park.d==null?{v:FAR(6000,1),n:'No park within about 4 miles'}:{v:clamp(decay(ex.park.d,1)),n:`${ex.park.name}${ex.park.jur?' ('+ex.park.jur.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())+')':''}, ${mi1(ex.park.d)} mi`};
+    if(ex.trail) F.trails=ex.trail.d==null?{v:0,n:'No trail or greenway within about 2 miles'}:{v:clamp(100*(1-(ex.trail.d-150)/1350)),n:`${ex.trail.name}, ${(ex.trail.d/MI).toFixed(2)} mi (a 5 minute walk is about 0.25 mi)`};
+    if(ex.hosp!==undefined||ex.med!==undefined){
+      const hs=ex.hosp&&ex.hosp.d!=null?clamp(decay(ex.hosp.d,5)):(ex.hosp?FAR(16000,5):null), ms=ex.med&&ex.med.d!=null?clamp(decay(ex.med.d,2)):(ex.med?FAR(5000,2):null);
+      const parts=[[hs,.6],[ms,.4]].filter(p=>p[0]!=null); if(parts.length){const w=parts.reduce((q,p)=>q+p[1],0); F.health={v:parts.reduce((q,p)=>q+p[0]*p[1],0)/w,n:[ex.hosp&&ex.hosp.d!=null?`Hospital ${mi1(ex.hosp.d)} mi`:ex.hosp?'No hospital within about 10 miles':null,ex.med&&ex.med.d!=null?`medical office ${mi1(ex.med.d)} mi`:null].filter(Boolean).join('; ')};}
+    }
+    const P=ex.parcels;
+    if(P&&P.share!=null) F.resfeel={v:clamp(100*P.share),n:`${Math.round(P.share*100)}% of built parcels nearby are residential`};
+    // quietness: distance to major roads, railroad, and housing density
+    const parts=[];
+    if(ex.roadD) parts.push({v:ex.roadD.d==null?100:clamp((Math.min(ex.roadD.d,1200)-100)/500*100),w:.5,t:ex.roadD.d==null||ex.roadD.d>1200?'No major road within 0.75 mi':`Nearest major road about ${Math.round(ex.roadD.d/MI*10)/10} mi`});
+    if(ex.rail!==undefined) parts.push({v:ex.rail==null?100:clamp((ex.rail-150)/550*100),w:.15,t:ex.rail==null?'No railroad within 1 mile':`Railroad ${(ex.rail/MI).toFixed(1)} mi away`});
+    if(P) parts.push({v:clamp(100*(1-(P.perKm2-200)/1000)),w:.35,t:`${Math.round(P.perKm2)} parcels per sq km`});
+    if(parts.length>=2){const W_=parts.reduce((q,x)=>q+x.w,0); F.quiet={v:parts.reduce((q,x)=>q+x.v*x.w,0)/W_,n:parts.map(x=>x.t).join('; ')};}
+    // growth: proposed subdivisions (Wake County preliminary plats) within 1 mile, same definition everywhere in the county
+    if(ex.pipe){const n=ex.pipe.length; F.growth={v:clamp(n*18),n:`${n} proposed subdivision${n===1?'':'s'} (preliminary plats) within 1 mile`};}
+    // construction disruption: counted from every town feed that publishes an "under construction" status
+    if(ex.uc&&ex.uc.covered){const con=ex.uc.n; F.calm={v:clamp(100-con*12),n:`${con} project${con===1?'':'s'} under construction within 1 mile (${ex.uc.towns.join(', ')} feed${ex.uc.towns.length===1?'':'s'})`};}
+  }
+  return F;
+}
+function combine(F,only){
+  let num=0,den=0,miss=[];
+  FACT.forEach(f=>{if(only&&!only.includes(f.k))return; if(F[f.k]){num+=F[f.k].v*W[f.k];den+=W[f.k];}else miss.push(f.label.toLowerCase());});
+  const have=FACT.filter(f=>F[f.k]&&(!only||only.includes(f.k))).length;
+  return {total:den>0&&have>=3?Math.round(num/den):null,have,miss};
+}
+function livChain(lat,lon,built,ex,assigned){
+  const F=factorsAt(lat,lon,built,ex,assigned), c=combine(F);
+  return {F,c,subdiv:ex&&ex.subdiv||null,level:c.total!=null?'address':'none',total:c.total,note:''};
+}
+function renderLiv(r){
+  let h=`<div class="mv-h">How this address fits your priorities</div>`;
+  if(r.total==null) return h+`<div class="mv-sub"><span class="mv-tag t-n">Not enough data</span><br>This spot is outside Wake County or too many data sources were unreachable. Try another address, or try again in a moment.</div>`;
+  h+=`<div class="mv-sub"><span class="mv-tag t-g">Computed at this exact spot</span> <span class="mv-tag t-n">${r.c.have} of ${FACT.length} categories measured</span></div>`;
+  h+=`<div class="mv-big" id="livTotal"></div>`;
+  h+=`<div class="mv-sub" style="margin-top:6px;">This is a convenience summary of the facts below, weighted by your sliders. It is not a validated measure. Schools are ranked against Wake County schools of the same level (NC DPI ${esc(D.schYear)}). Safety comes from the Wake Mapped model (NCDOT crashes 2007 to 2025). Distances use Wake County GIS read live today, plus a site snapshot of groceries and development as of ${esc(D.devDate)}. Distance factors use a stated scale: 100 right next to it and 50 at 1.5 miles for supermarkets and shopping, 1 mile for parks, 2 miles for medical offices, 4 miles for international food and 5 miles for hospitals. Nothing found nearby scores 0. See <a href="research.html#methodology">Methodology and sources</a>.</div><div class="mv-sub" style="margin-top:12px;font-weight:600;color:var(--text);">Start from a preset</div><div class="mv-presets" id="livPresets">${PRESETS.map((p,i)=>`<button type="button" class="mv-pre" data-i="${i}">${p.n}</button>`).join("")}<button type="button" class="mv-pre" data-i="-1">Reset</button></div><div class="mv-prenote" id="livPreNote"></div><details class="mv-det"><summary>Adjust what matters to you</summary><div class="mv-sub" style="margin-top:8px;">Drag the sliders. 0 ignores a factor, 5 makes it count most.</div><div id="livFactors"></div></details>`;
+  h+=`<details class="mv-guide" style="margin:8px 0 0"><summary style="cursor:pointer;font-weight:700;color:var(--navy)">What distance means what score</summary>${scoreGuide()}<div class="mv-sub" style="font-size:13px">Trails drop to 0 at about 0.9 mile because a greenway is only useful if you can walk to it easily. Parks and shops fade more slowly. Stores are not weighted by size: a Walmart Supercenter counts the same as a Food Lion. The card names each store and groups it by its name as a full supermarket, a smaller-format grocer or a supercenter, and neighborhood and specialty markets are scored separately under international food.</div></details>`;
+  return h;
+}
+function storeKind(n){n=String(n||'');
+  if(/walmart neighborhood/i.test(n)) return 'smaller-format grocer';
+  if(/walmart|target|costco|sam'?s club|bj'?s/i.test(n)) return 'supercenter or club store';
+  if(/aldi|lidl|trader joe|earth fare|weaver street|larry/i.test(n)) return 'smaller-format grocer';
+  return 'full supermarket';}
+function scoreGuide(){
+  const dec=(mi,h)=>100/(1+Math.pow(mi/h,1.5)), dec1=(mi,h)=>100/(1+Math.pow(mi/h,1.5));
+  const rows=[0.1,0.25,0.5,0.75,1,1.5,2,3,4];
+  const trail=mi=>{const m=mi*1609.34;return Math.max(0,Math.min(100,100*(1-(m-150)/1350)))};
+  const park=mi=>100/(1+Math.pow(mi/1,1.5));
+  const gro=mi=>100/(1+Math.pow(mi/1.5,1.5));
+  const intl=mi=>100/(1+Math.pow(mi/4,1.5));
+  let t='<table class="t" style="margin:8px 0 6px;font-size:13px"><thead><tr><th>Miles away</th><th class="n">Park</th><th class="n">Trail or greenway</th><th class="n">Supermarket or shopping</th><th class="n">International food</th></tr></thead><tbody>';
+  rows.forEach(r=>{t+='<tr><td>'+r+'</td><td class="n">'+Math.round(park(r))+'</td><td class="n">'+Math.round(trail(r))+'</td><td class="n">'+Math.round(gro(r))+'</td><td class="n">'+Math.round(intl(r))+'</td></tr>'});
+  return t+'</tbody></table>';
+}
+function paintLiv(r){
+  const tot=document.getElementById('livTotal'), box=document.getElementById('livFactors'); if(!tot||!box) return;
+  const showF=r.level!=='average';
+  const refresh=()=>{try{renderCompare();}catch(e){} try{syncUrl();}catch(e){} const c2=combine(r.F); tot.innerHTML=r.level==='average'?`${r.total}<span style="font-size:14px;color:var(--muted);"> / 100</span>`:`${c2.total==null?'n/a':c2.total}<span style="font-size:14px;color:var(--muted);"> / 100</span> ${c2.total==null?'':`<span class="mv-tag ${scoreCls(c2.total)}" style="font-size:13px;">${c2.total>=75?'Strong':c2.total>=62?'Moderate':'Lower'}</span>`}`;};
+  refresh();
+  if(!showF){box.innerHTML='';return;}
+  const draw=()=>{
+    let h='';
+    let lastG='';
+    FACT.forEach(f=>{const x=r.F[f.k];
+      if(f.g!==lastG){h+=`<div class="mv-grp">${esc(f.g)}</div>`;lastG=f.g;}
+      h+=`<div class="mv-cat" style="grid-template-columns:150px 1fr 34px;"><span>${f.label}</span><div class="mv-bar"><i style="width:${x?Math.round(x.v):0}%;background:${x?barColor(x.v/100):'#ccc'}"></i></div><span style="font-family:var(--M);text-align:right;">${x?Math.round(x.v):'n/a'}</span></div>
+      <div style="display:flex;align-items:center;gap:16px;margin:4px 0 6px;"><span style="font-size:13px;color:var(--muted);width:92px;flex:none;">Importance</span><input type="range" min="0" max="5" step="1" value="${W[f.k]}" data-k="${f.k}" aria-label="Importance of ${f.label}" style="flex:1;min-width:0;"><span style="font-family:var(--M);width:20px;text-align:right;flex:none;">${W[f.k]}</span></div>
+      <div class="mv-sub" style="margin:0 0 10px;font-size:13px;">${x?esc(x.n):'Not measured here: '+f.hint.toLowerCase()+'.'}</div>`;});
+    box.innerHTML=h;
+    box.querySelectorAll('input[type=range]').forEach(el=>el.addEventListener('input',()=>{W[el.dataset.k]=+el.value;el.nextElementSibling.textContent=el.value;refresh();}));
+  };
+  draw();
+  const pb=document.getElementById('livPresets');
+  if(pb) pb.onclick=e=>{const b=e.target.closest('button'); if(!b) return; const i=+b.dataset.i;
+    FACT.forEach((f,k)=>{W[f.k]=i<0?f.def:PRESETS[i].w[k];});
+    [...pb.children].forEach(x=>x.classList.toggle('on',x===b&&i>=0));
+    document.getElementById('livPreNote').textContent=i<0?'':PRESETS[i].t;
+    draw(); refresh(); document.querySelector('#cLiv details.mv-det').open=true;};
+}
+function renderNb(ex){
+  let h=`<div class="mv-h" style="margin-top:18px;">Neighborhood</div>`; const n=ex&&ex.subdiv;
+  if(n){const yr=n.APPROVDATE?new Date(n.APPROVDATE).getUTCFullYear():null; const jur=String(n.JURISDICTION||'').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+    h+=`<div class="mv-sub">In <b>${esc(String(n.NAME||'').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()))}</b>, ${esc(jur)}${n.LOTS?' · '+n.LOTS+' lots':''}${yr?' · approved '+yr:''}${n.STATUS&&n.STATUS!=='EXISTING'?' · '+esc(String(n.STATUS).toLowerCase()):''}. From Wake County's subdivision map (true boundaries).</div>`;}
+  else if(ex&&ex.inWake) h+=`<div class="mv-sub">This spot is not inside a platted subdivision in Wake County's map, so it is probably rural, older housing, or commercial land.</div>`;
+  else h+=`<div class="mv-sub">Neighborhood boundaries were not available for this spot.</div>`;
+  return h;
+}
+let map=null, layer=null, pin=null, runSeq=0, lastRes=null, saved=[];
+try{saved=JSON.parse(localStorage.getItem('apexmapped_compare')||'[]')||[];}catch(e){saved=[];}
+function persistSaved(){try{localStorage.setItem('apexmapped_compare',JSON.stringify(saved));}catch(e){}}
+function savedTotal(sv){return combine(sv.F).total;}
+function renderCompare(){
+  const box=document.getElementById('cCompare'); if(!saved.length){box.style.display='none';box.innerHTML='';return;}
+  box.style.display='block';
+  const cols=saved.map((sv,i)=>`<th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--border2);font-size:13px;vertical-align:top;">${esc(sv.label)}<br><button type="button" class="mv-pre" data-rm="${i}">Remove</button></th>`).join('');
+  const row=(label,fn)=>`<tr><td style="padding:6px 8px;border-top:1px solid var(--border);font-size:13px;color:var(--muted);">${label}</td>${saved.map(sv=>`<td style="padding:6px 8px;border-top:1px solid var(--border);font-family:var(--M);font-size:13px;">${fn(sv)}</td>`).join('')}</tr>`;
+  const best=(fn)=>{const v=saved.map(fn); return v;};
+  let h=`<div class="mv-h">Compare addresses (${saved.length} of 3)</div><div class="mv-sub">Scores use your current slider weights and only the categories measured at every saved address, so towns with different data are compared fairly. Search another address and press "Save to compare".</div><div style="overflow-x:auto;"><table style="border-collapse:collapse;width:100%;"><thead><tr><th></th>${cols}</tr></thead><tbody>`;
+  const common=FACT.filter(f=>saved.every(sv=>sv.F[f.k])).map(f=>f.k);
+  h+=row('<b>Livability score</b> (same '+common.length+' categories for every address)',sv=>{const t=combine(sv.F,common).total;return `<b>${t==null?'n/a':t}</b>`;});
+  h+=row('Categories measured',sv=>`${combine(sv.F).have} of ${FACT.length}`);
+  FACT.forEach(f=>{h+=row(f.label,sv=>sv.F[f.k]?Math.round(sv.F[f.k].v):'n/a');});
+  h+=row('Recent sale price',sv=>sv.homes&&sv.homes.sale?$0(sv.homes.sale):'n/a');
+  h+=row('Assessed value',sv=>sv.homes&&sv.homes.assessed?$0(sv.homes.assessed):'n/a');
+  ['Research Triangle Park','RDU Airport','Downtown Raleigh'].forEach(n=>{h+=row('Drive to '+n,sv=>{const c=(sv.commute||[]).find(x=>x.name===n);return c?Math.round(c.min)+' min':'n/a';});});
+  h+=`</tbody></table></div><div style="margin-top:10px;"><button type="button" class="mv-pre" id="cmpClear">Clear all</button></div>`;
+  box.innerHTML=h;
+  box.querySelectorAll('[data-rm]').forEach(b=>b.addEventListener('click',()=>{saved.splice(+b.dataset.rm,1);persistSaved();renderCompare();}));
+  document.getElementById('cmpClear').addEventListener('click',()=>{saved=[];persistSaved();renderCompare();});
+}
+function saveCurrent(){
+  if(!lastRes||lastRes.level==='average'||lastRes.level==='none') return;
+  if(saved.some(x=>x.label===lastRes.label)) return;
+  if(saved.length>=3) saved.shift();
+  saved.push({label:lastRes.label,F:lastRes.F,homes:lastRes.homes,commute:lastRes.commute}); persistSaved(); renderCompare();
+  const b=document.getElementById('saveBtn'); if(b){b.textContent='Saved';}
+}
+function initMap(){
+  if(!window.L){document.getElementById('mvMap').innerHTML='<div class="mv-sub" style="padding:16px;">The map library did not load. Address search still works.</div>';return;}
+  map=L.map('mvMap').setView([35.79,-78.64],10);
+  const streets=L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{attribution:'Tiles &copy; Esri',maxZoom:19});
+  const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap contributors',maxZoom:19});streets.addTo(map);
+  const sat=L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'Imagery &copy; Esri',maxZoom:19});
+  const plain=L.tileLayer('https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{attribution:'Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors',maxZoom:19,maxNativeZoom:16});map.removeLayer(streets);plain.addTo(map);
+  const fresh=L.layerGroup().addTo(map);
+  // If the default tiles fail to load (blocked or rate limited), fall back to satellite automatically.
+  let tileErr=0; osm.on('tileerror',()=>{tileErr++; if(tileErr===6){map.removeLayer(osm); streets.addTo(map);}});
+  L.control.layers({'Plain':plain,'OpenStreetMap':osm,'Streets (Esri)':streets,'Satellite':sat},{'New and proposed neighborhoods':fresh},{position:'topright'}).addTo(map);
+  loadNewNeighborhoods(fresh);
+  layer=L.layerGroup().addTo(map);
+  map.on('click',e=>pinAt(e.latlng.lat,e.latlng.lng,null));
+  setTimeout(()=>map.invalidateSize(),100);
+}
+async function loadNewNeighborhoods(group){
+  const draw=(f,label)=>{const rings=f.geometry&&f.geometry.rings; if(!rings) return;
+    L.polygon(rings.map(r=>r.map(c=>[c[1],c[0]])),{color:'#7a4fb5',weight:1,fillColor:'#b9a3d9',fillOpacity:.45}).bindTooltip(label).addTo(group);};
+  const u=`${TOWNGIS}Neighborhoods/FeatureServer/0/query?where=${encodeURIComponent("Status IN ('Under Construction','Approved','Proposed')")}&outFields=Name,Status,Build_Out&outSR=4326&returnGeometry=true&maxAllowableOffset=0.0001&f=json&resultRecordCount=500`;
+  const u2=`${WAKE}Planning/Subdivisions/MapServer/0/query?where=${encodeURIComponent("STATUS<>'EXISTING'")}&outFields=NAME,JURISDICTION,LOTS,STATUS&outSR=4326&returnGeometry=true&maxAllowableOffset=0.0002&f=json&resultRecordCount=500`;
+  const [j,j2]=await Promise.all([gj(u,12000),gj(u2,12000)]);
+  if(j2) (j2.features||[]).forEach(f=>draw(f,`${String(f.attributes.NAME||'Proposed subdivision').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}: proposed (${String(f.attributes.JURISDICTION||'').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())})${f.attributes.LOTS?', '+f.attributes.LOTS+' lots':''}`));
+  if(j) (j.features||[]).forEach(f=>draw(f,`${f.attributes.Name||'Neighborhood'}: ${f.attributes.Status}${f.attributes.Build_Out?', '+f.attributes.Build_Out+' units':''}`));
+}
+function setPin(lat,lon){
+  if(!map) return;
+  if(pin){pin.setLatLng([lat,lon]);}
+  else{pin=L.marker([lat,lon],{draggable:true,title:'Drag to move'}).addTo(map); pin.on('dragend',()=>{const p=pin.getLatLng(); pinAt(p.lat,p.lng,null);});}
+}
+function drawOverlays(a,sc,built,fit,lat,lon){
+  if(!map) return; layer.clearLayers();
+  if(a.rp) a.rp.streets.filter(x=>x.pct>=90).forEach(x=>{const c=x.pct>=99?'#5c0d0d':x.pct>=95?'#c62a2a':'#dba0a0';L.circleMarker([x.lat,x.lon],{radius:5,color:c,fillColor:c,fillOpacity:.8,weight:1}).bindTooltip(`${titleCase(x.name)}, percentile ${x.pct}`).addTo(layer);});
+  [...sc.E,...sc.M,...sc.H].forEach(s=>L.circleMarker([s.lat,s.lon],{radius:8,color:'#2a7d4f',fillColor:'#2a7d4f',fillOpacity:.9,weight:2}).bindTooltip(`${s.name}: ${s.prof.toFixed(0)}% proficient`).addTo(layer));
+  built.slice(0,30).forEach(p=>L.circleMarker([p.lat,p.lng],{radius:6,color:'#7a4fb5',fillColor:'#7a4fb5',fillOpacity:.85,weight:1}).bindTooltip(p.name).addTo(layer));
+  const c=L.circle([lat,lon],{radius:BUILT_R,color:'#1b2d5e',weight:1,fillOpacity:0,dashArray:'4 4'}).addTo(layer);
+  if(fit) map.fitBounds(c.getBounds(),{padding:[10,10]});
+}
+// ---- Shareable link: location + slider weights live in the URL (no server, nothing stored) ----
+let lastPos=null;
+function wCode(){return FACT.map(f=>W[f.k]).join('');}
+function shareUrl(lat,lon){return location.origin+location.pathname+'?ll='+lat.toFixed(5)+','+lon.toFixed(5)+'&w='+wCode();}
+function syncUrl(){ if(!lastPos) return; try{history.replaceState(null,'','?ll='+lastPos.lat.toFixed(5)+','+lastPos.lon.toFixed(5)+'&w='+wCode());}catch(e){} }
+function restoreFromUrl(){
+  const q=new URLSearchParams(location.search); const ll=(q.get('ll')||'').split(',').map(Number); const w=q.get('w')||'';
+  if(/^[0-5]+$/.test(w)&&w.length===FACT.length) FACT.forEach((f,i)=>W[f.k]=+w[i]);
+  if(ll.length===2&&isFinite(ll[0])&&isFinite(ll[1])&&ll[0]>35&&ll[0]<36.5&&ll[1]>-79.5&&ll[1]<-78.3){ lookupSource='shared link'; setPin(ll[0],ll[1]); if(map) map.setView([ll[0],ll[1]],15); pinAt(ll[0],ll[1],null); }
+}
+// Anonymous lookup counter. Sends ONLY: a random per-tab session id and how the lookup started (search, pin, share link).
+// Never sends the address, coordinates, or slider settings. Does nothing until COUNTER_URL is set (see lookup-counter-setup.md).
+const COUNTER_URL="";
+let sid=''; try{sid=sessionStorage.getItem('am_sid')||''; if(!sid){sid=Math.random().toString(36).slice(2,10); sessionStorage.setItem('am_sid',sid);}}catch(e){sid='x'+Math.random().toString(36).slice(2,8);}
+let lookupSource='search';
+function recordLookup(){
+  if(!COUNTER_URL) return;
+  try{ const body=new URLSearchParams({sid,src:lookupSource,page:'moving'}); fetch(COUNTER_URL,{method:'POST',mode:'no-cors',body,keepalive:true}).catch(()=>{}); }catch(e){}
+  lookupSource='search';
+}
+
+const inp=document.getElementById('addr'), st=document.getElementById('status'), sg=document.getElementById('sugg');
+function setStatus(m,err){st.textContent=m;st.className='mv-status'+(err?' err':'');}
+
+// ---- Address search: Wake County address points (rooftop-level), no city/state needed ----
+const ADDR="https://maps.wake.gov/arcgis/rest/services/Property/Addresses/MapServer/0/query";
+function cleanQ(q){return String(q||'').split(',')[0].toUpperCase().replace(/[^A-Z0-9 ]/g,' ').replace(/\s+/g,' ').trim().replace(/'/g,'');}
+async function searchAddr(q){
+  const c=cleanQ(q); if(c.length<3) return [];
+  const where=/^\d/.test(c)?`FULLADDR LIKE '${c}%'`:`FULLADDR LIKE '%${c}%'`;
+  const u=`${ADDR}?where=${encodeURIComponent(where)}&outFields=FULLADDR,POSTAL_CITY&outSR=4326&returnGeometry=true&resultRecordCount=8&f=json`;
+  const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),8000);
+  try{const r=await fetch(u,{signal:ctl.signal}); if(!r.ok) throw 0; const j=await r.json(); if(j.error) throw 0;
+    return (j.features||[]).filter(f=>f.geometry).map(f=>({text:f.attributes.FULLADDR,city:f.attributes.POSTAL_CITY||'',lat:f.geometry.y,lon:f.geometry.x}));
+  }catch(e){return null;}finally{clearTimeout(t);}
+}
+async function nearestAddress(lat,lon){
+  const u=`${ADDR}?geometry=${lon},${lat}&geometryType=esriGeometryPoint&inSR=4326&distance=40&units=esriSRUnit_Meter&spatialRel=esriSpatialRelIntersects&outFields=FULLADDR,POSTAL_CITY&outSR=4326&returnGeometry=true&f=json`;
+  try{const j=await (await fetch(u)).json(); const l=(j.features||[]).filter(f=>f.geometry).map(f=>({text:f.attributes.FULLADDR,city:f.attributes.POSTAL_CITY||'',d:hav(lat,lon,f.geometry.y,f.geometry.x)})).sort((a,b)=>a.d-b.d); return l[0]||null;}catch(e){return null;}
+}
+let sTimer=null, cur=[];
+function showSugg(list){
+  cur=list||[]; if(!cur.length){sg.style.display='none';sg.innerHTML='';return;}
+  sg.innerHTML=cur.map((x,i)=>`<button type="button" data-i="${i}">${esc(x.text)}<small>${esc(x.city)}</small></button>`).join(''); sg.style.display='block';
+}
+inp.addEventListener('input',()=>{
+  clearTimeout(sTimer); const v=inp.value; if(v.trim().length<3){showSugg([]);return;}
+  sTimer=setTimeout(async()=>{const res=await searchAddr(v); if(inp.value!==v) return; if(res===null){showSugg([]);setStatus('Address search is unreachable right now. You can still click the map to drop a pin.',true);return;} setStatus(''); showSugg(res); if(!res.length) setStatus('No match yet. Keep typing the number and street, or click the map.');},250);
+});
+sg.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; choose(cur[+b.dataset.i]);});
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); if(cur.length) choose(cur[0]); else inp.dispatchEvent(new Event('input'));}});
+document.addEventListener('click',e=>{if(!e.target.closest('.mv-search')) sg.style.display='none';});
+function choose(x){ if(!x) return; inp.value=x.text+(x.city?', '+x.city:''); showSugg([]); setPin(x.lat,x.lon); analyze(x.lat,x.lon,{text:x.text,city:x.city},true); }
+async function pinAt(lat,lon,addr){
+  if(!addr) lookupSource='pin'; setPin(lat,lon); setStatus('Looking up this spot...');
+  if(!addr){addr=await nearestAddress(lat,lon); if(addr) inp.value=addr.text+(addr.city?', '+addr.city:''); else inp.value='';}
+  analyze(lat,lon,addr,false);
+}
+
+
+// Turn each result card into a drop-down so the page is not one long wall of numbers.
+function collapseCards(){
+  ['cHomes','cFlood','cCommute','cParcel','cSchools','cBuilt','cSafety'].forEach(id=>{
+    const card=document.getElementById(id); if(!card) return;
+    const hd=card.querySelector('.mv-h'); if(!hd) return;
+    const title=hd.textContent; hd.remove();
+    const d=document.createElement('details'); d.className='mv-det'; d.dataset.card=id;
+    const sm=document.createElement('summary'); sm.textContent=title; d.appendChild(sm);
+    const body=document.createElement('div'); body.className='mv-detbody'; body.innerHTML=card.innerHTML; d.appendChild(body);
+    card.innerHTML=''; card.appendChild(d);
+  });
+}
+async function analyze(lat,lon,addr,fit){
+  const my=++runSeq; setStatus('Analyzing this location...');
+  const matched=addr?addr.text:'';
+  try{
+    const a=analyzeSafety(lat,lon), sc=analyzeSchools(lat,lon);
+    const [dev,parcel,assigned,ex,commute]=await Promise.all([liveDev(),fetchParcel(lat,lon,matched),fetchAssigned(lat,lon),fetchExtras(lat,lon),fetchCommute(lat,lon),loadRP()]);
+    if(my!==runSeq) return;
+    a.rp=streetPercentiles(lat,lon);
+    const built=analyzeBuilt(lat,lon,dev.list);
+    const r=livChain(lat,lon,built,ex,assigned);
+    document.getElementById('cLiv').innerHTML=`<div class="mv-sub" style="margin:0 0 4px;color:var(--text);font-weight:600;">${addr?esc(addr.text)+(addr.city?', '+esc(addr.city):''):'Dropped pin at '+lat.toFixed(4)+', '+lon.toFixed(4)}</div>`+`<div class="mv-sub" style="margin:0 0 6px;"><a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lon}" target="_blank" rel="noopener">Open in Street View</a></div>`+renderLiv(r)+renderNb(ex);
+    lastRes={label:addr?addr.text+(addr.city?', '+addr.city:''):'Pin at '+lat.toFixed(4)+', '+lon.toFixed(4),F:r.F,level:r.level,homes:ex&&ex.homes||null,commute:commute};
+    paintLiv(r);
+    { const hd=document.getElementById('cLiv'); const btn=document.createElement('div'); btn.className='noprint'; btn.style.margin='12px 0 0';
+      btn.innerHTML=((r.level==='address')?'<button type="button" class="mv-pre" id="saveBtn">Save to compare</button> ':'')+'<button type="button" class="mv-pre" id="shareBtn">Copy share link</button> <button type="button" class="mv-pre" id="printBtn">Print or save as PDF</button>'; hd.appendChild(btn);
+      const sb=document.getElementById('saveBtn'); if(sb) sb.addEventListener('click',saveCurrent);
+      document.getElementById('shareBtn').addEventListener('click',async()=>{const u=shareUrl(lat,lon); try{await navigator.clipboard.writeText(u); document.getElementById('shareBtn').textContent='Link copied';}catch(e){window.prompt('Copy this link:',u);}});
+      document.getElementById('printBtn').addEventListener('click',()=>window.print()); }
+    lastPos={lat,lon}; syncUrl();
+    document.getElementById('cHomes').innerHTML=renderHomes(ex);
+    document.getElementById('cFlood').innerHTML=renderFlood(ex);
+    document.getElementById('cCommute').innerHTML=renderCommute(commute);
+    document.getElementById('cParcel').innerHTML=renderParcel(parcel);
+    document.getElementById('cSchools').innerHTML=renderSchools(sc,assigned,lat,lon);
+    document.getElementById('cBuilt').innerHTML=renderBuilt(built,dev.live,ex&&ex.pipe,D.nb.some(n=>hav(lat,lon,n[1],n[2])<=1.5*MI));
+    document.getElementById('cSafety').innerHTML=renderSafety(a,ex);
+    document.getElementById('cNotes').innerHTML=`Livability and safety are screening estimates from public data (projects updated ${esc(D.schYear?D.devDate:D.devDate)}). The safety section does not predict crashes for any specific street.`;
+    collapseCards();
+    document.getElementById('results').style.display='block';
+    drawOverlays(a,sc,built,fit,lat,lon);
+    setStatus(''); recordLookup();
+    if(fit||true){document.getElementById('cLiv').scrollIntoView({behavior:'smooth',block:'start'});}
+  }catch(err){ if(my===runSeq) setStatus('Something went wrong analyzing that spot. Try another address or click the map.',true); }
+}
+initMap();
+renderCompare();
+restoreFromUrl();
+window.__mv={fetchExtras,distToPaths,renderParcel,livChain,factorsAt,combine,W,hav,analyzeSafety,analyzeSchools,analyzeBuilt,snapshotDev,renderSafety,renderSchools,renderBuilt,cleanQ,matchSchool,schoolRow};
+})();
+
+</script>
+<footer class="wm-foot"><div class="in"><div><a class="wm-brand ft" href="index.html"><svg class="wm-mark" viewBox="-20 -40 1072 825" aria-hidden="true"><g transform="translate(0,745) scale(1,-1)"><path d="M206 0 11 745H179L326 121H281L436 745H596L751 121H706L853 745H1021L826 0H646L490 600H542L386 0Z" fill="#e0b66e"/><clipPath id="w"><path d="M206 0 11 745H179L326 121H281L436 745H596L751 121H706L853 745H1021L826 0H646L490 600H542L386 0Z"/></clipPath><polyline clip-path="url(#w)" points="95,760 296,30 516,720 736,30 937,760" fill="none" stroke="#14214f" stroke-width="40" stroke-dasharray="130 80"/></g></svg><span>Wake Mapped</span></a><p>An independent student project. Not affiliated with CAMPO, Wake County or any town. Claude wrote most of the code. I chose the data, then built and checked the model.</p></div><div class="wm-data"><b>Data from</b><a class="src" href="https://www.ncdot.gov" target="_blank" rel="noopener"><span><b>NCDOT</b><small>pedestrian and bicycle crash records</small></span></a><a class="src" href="https://maps.wake.gov" target="_blank" rel="noopener"><span><b>Wake County GIS</b><small>streets, parcels, parks and trails</small></span></a><a class="src" href="https://nces.ed.gov" target="_blank" rel="noopener"><span><b>NCES</b><small>school locations</small></span></a><a class="src" href="https://www.dpi.nc.gov" target="_blank" rel="noopener"><span><b>NC DPI</b><small>school test results and grades</small></span></a></div><div><b>Pages</b><br><a href="research.html">Research</a><br><a href="about.html">About</a><br><a href="privacy.html">Privacy</a><br><a href="terms.html">Terms</a></div></div></footer>
+<script src="wake-communities.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const WAKE="https://maps.wake.gov/arcgis/rest/services/";
+let C=[],view=[],shown=0,cm='fit',map=null,layer=null,ready=false,token=0;
+const live={},SCH={};
+const PRE=[
+ {n:'Family',w:[5,5,3,1],t:'Safety and schools count most.'},
+ {n:'Commuter',w:[3,1,4,3],t:'Errands close by and newer areas count more. Commute time is on the address lookup.'},
+ {n:'Student',w:[4,0,4,3],t:'Safe streets and shops close by. School quality is ignored.'},
+ {n:'Retiree',w:[5,0,4,0],t:'Safe, quiet streets and everyday errands nearby.'},
+ {n:'Outdoors',w:[3,1,3,1],t:'Balanced. Use More options to require a park or trail nearby.'}];
+$('fdPre').innerHTML=PRE.map((p,i)=>`<button type="button" class="mv-pre" data-i="${i}">${p.n}</button>`).join('');
+$('fdPre').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=PRE[+b.dataset.i];
+  [...$('fdPre').children].forEach(x=>x.classList.toggle('on',x===b));$('fdPreNote').textContent=p.t;
+  ['wSafe','wSch','wGro','wNew'].forEach((id,k)=>{$(id).value=p.w[k];$(id).nextElementSibling.textContent=p.w[k]});run()};
+function rank(S,v){if(v==null)return null;let lo=0,hi=S.length;while(lo<hi){const m=(lo+hi)>>1;if(S[m]<v)lo=m+1;else hi=m}return lo/S.length*100}
+function init(){
+  C=window.WM_COMM||[];
+  (window.MOVING&&window.MOVING.sch||[]).forEach(s=>SCH[s[0]]=[s[2],s[3]]);
+  const srt=f=>C.map(f).filter(x=>x!=null).sort((a,b)=>a-b);
+  const sc=x=>{const a=['E','M','H'].map(k=>x[k]&&x[k][1]<=3?x[k][2]:null).filter(v=>v!=null);return a.length?a.reduce((p,q)=>p+q,0)/a.length:null};
+  const S1=srt(x=>x.safe),S2=srt(sc),S3=srt(x=>-x.gro),S4=srt(x=>x.yr);
+  C.forEach((x,i)=>{x.id=i;x.rs=rank(S1,x.safe);x.rsc=rank(S2,sc(x));x.rg=rank(S3,-x.gro);x.rn=rank(S4,x.yr)});
+  const towns=[...new Set(C.map(x=>x.town))].filter(t=>t!=='Unincorporated').sort();
+  $('fdTown').innerHTML='<option value="">All of Wake County</option>'+towns.map(t=>`<option>${esc(t)}</option>`).join('')+'<option value="Unincorporated">Outside any town (unincorporated)</option>';
+  map=L.map('fdMap').setView([35.78,-78.64],10);
+  L.tileLayer('https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{attribution:'Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors',maxZoom:19,maxNativeZoom:16}).addTo(map);
+  layer=L.layerGroup().addTo(map);initDraw();initWor();ready=true;
+  FIDS.forEach(([k,id])=>{DEF[id]=$(id).value});
+  const had=applyShared();if(!had)run();
+}
+/* Share link: every setting that changes the results is stored in the URL after #find (no server, nothing saved). A drawn area is not included. Community ids are positions in this site's data file, so links made before a data update may point to different communities. */
+const FIDS=[['t','fdTown'],['g','fdGro'],['b','fdBud'],['n','fdSize'],['y','fdYr'],['s','fdSt'],['pk','fdPark'],['tr','fdTrail'],['sh','fdShop'],['sf','fdSafe'],['o','fdSort'],['ws','wSafe'],['wc','wSch'],['wg','wGro'],['wn','wNew'],['q','fdQ']],DEF={};
+function shareState(){
+  const p=new URLSearchParams();
+  FIDS.forEach(([k,id])=>{const v=$(id).value;if(v!==DEF[id]&&v!=='')p.set(k,v)});
+  if(cm!=='fit')p.set('m',cm);
+  if(cmpSel.length)p.set('c',cmpSel.join('.'));
+  return p.toString();
+}
+function shareUrl(){const s=shareState();return location.origin==='null'||location.protocol==='file:'?location.href.split('#')[0]+'#find'+(s?'&'+s:''):location.origin+location.pathname+'#find'+(s?'&'+s:'')}
+function applyShared(){
+  const h=location.hash;if(!/^#find&/.test(h))return false;
+  const p=new URLSearchParams(h.slice(6));let any=false;
+  FIDS.forEach(([k,id])=>{if(!p.has(k))return;const el=$(id),v=p.get(k);
+    if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===v))return;
+    el.value=v;any=true;if(el.type==='range')el.dispatchEvent(new Event('input'))});
+  if(p.get('m')==='safe'){cm='safe';document.querySelectorAll('#fdCm button').forEach(b=>b.classList.toggle('on',b.dataset.v==='safe'))}
+  (p.get('c')||'').split('.').map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<C.length).slice(0,4).forEach(n=>cmpSel.push(n));
+  run();
+  if(cmpSel.length){upBar();if(cmpSel.length>=2)openCmp()}
+  return true;
+}
+window.__findShow=()=>{if(!ready){init()}else{setTimeout(()=>map.invalidateSize(),50)}};
+document.querySelectorAll('#modeFind input[type=range]').forEach(i=>{const o=i.nextElementSibling;const u=()=>{if(o&&o.tagName==='OUTPUT')o.textContent=i.value;if(i.id==='fdSafe')$('fdSafeV').textContent=i.value};i.addEventListener('input',()=>{u();run()});u()});
+['fdTown','fdSize','fdYr','fdGro','fdPark','fdTrail','fdShop','fdBud','fdSt','fdSort'].forEach(i=>$(i).addEventListener('change',run));
+$('fdQ').addEventListener('input',run);
+document.querySelectorAll('#fdCm button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#fdCm button').forEach(x=>x.classList.remove('on'));b.classList.add('on');cm=b.dataset.v;draw()});
+async function gj(u){const c=new AbortController();const t=setTimeout(()=>c.abort(),9000);try{const r=await fetch(u,{signal:c.signal});const j=await r.json();return j.error?null:j}catch(e){return null}finally{clearTimeout(t)}}
+/* Trails: count every greenway record except ones marked planned, proposed, future or under construction (the old filter accepted only the exact word EXISTING, which can drop real trails). */
+const TRAILOK="(TRAIL_STATUS IS NULL OR (UPPER(TRAIL_STATUS) NOT LIKE '%PLAN%' AND UPPER(TRAIL_STATUS) NOT LIKE '%PROPOS%' AND UPPER(TRAIL_STATUS) NOT LIKE '%FUTURE%' AND UPPER(TRAIL_STATUS) NOT LIKE '%UNDER%'))";
+/* A community is an area, but we only store its center. Estimate its radius from the lot count (about 0.3 acre per lot, 60% of land in lots, capped at 0.75 mile) so "within X miles" is measured from roughly the edge. */
+const commR=x=>Math.min(.75,Math.sqrt(x.lots*.3*43560/(Math.PI*.6))/5280);
+const Q={park:['OpenSpace/OpenSpace/MapServer/0',"TYPE='PARK' AND NAME NOT LIKE 'Future%'"],trail:['OpenSpace/Greenways/MapServer/0',TRAILOK],shop:['Property/Parcels/MapServer/0',"TYPE_USE_DECODE IN ('NBHD S/C','COMM S/C','REG MALL')"]};
+
+const POST=async(u,body)=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),20000);try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(body),signal:c.signal});const j=await r.json();return j.error?null:j}catch(e){return null}finally{clearTimeout(t)}};
+const inRings=(x,y,rings)=>{let ins=false;for(const r of rings){for(let i=0,j=r.length-1;i<r.length;j=i++){const xi=r[i][0],yi=r[i][1],xj=r[j][0],yj=r[j][1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))ins=!ins}}return ins};
+const med=a=>{if(!a.length)return null;a=a.slice().sort((p,q)=>p-q);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+const qt=(a,p)=>{if(!a.length)return null;a=a.slice().sort((x,y)=>x-y);return a[Math.min(a.length-1,Math.floor(p*a.length))]};
+const stat={};
+async function profile(x){if(x.id in stat)return stat[x.id];
+  const nm=x.name.toUpperCase().replace(/'/g,"''");
+  const sj=await gj(`${WAKE}Planning/Subdivisions/MapServer/0/query?where=${encodeURIComponent("UPPER(NAME)='"+nm+"'")}&geometry=${x.lon},${x.lat}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&units=esriSRUnit_Meter&distance=2500&outSR=4326&outFields=NAME&returnGeometry=true&maxAllowableOffset=0.0002&f=json`);
+  if(!sj||!sj.features||!sj.features.length)return stat[x.id]=null;
+  const rings=[].concat(...sj.features.map(f=>f.geometry&&f.geometry.rings||[]));
+  const poly=JSON.stringify({rings,spatialReference:{wkid:4326}});
+  let rows=[],off=0,capped=false;
+  for(let p=0;p<3;p++){
+    const pj=await POST(WAKE+'Property/Parcels/MapServer/0/query',{where:'1=1',geometry:poly,geometryType:'esriGeometryPolygon',inSR:'4326',spatialRel:'esriSpatialRelIntersects',outSR:'4326',outFields:'TOTAL_VALUE_ASSD,HEATEDAREA,YEAR_BUILT,TOTSALPRICE,SALE_DATE,LAND_CLASS_DECODE',returnGeometry:'true',maxAllowableOffset:'0.0004',resultOffset:String(off),resultRecordCount:'1000',f:'json'});
+    if(!pj||!pj.features){if(!p)return stat[x.id]=null;capped=true;break}
+    rows=rows.concat(pj.features);off+=pj.features.length;
+    if(!pj.exceededTransferLimit)break;if(p===2)capped=true}
+  const mine=rows.filter(f=>{const g=f.geometry&&f.geometry.rings&&f.geometry.rings[0];if(!g||!g.length)return false;let cx=0,cy=0;g.forEach(v=>{cx+=v[0];cy+=v[1]});return inRings(cx/g.length,cy/g.length,rings)});
+  const homes=mine.map(f=>f.attributes).filter(a=>/resid/i.test(a.LAND_CLASS_DECODE||'')&&a.HEATEDAREA>300&&a.TOTAL_VALUE_ASSD>20000);
+  if(homes.length<3)return stat[x.id]={n:homes.length,few:true};
+  const cut=Date.now()-3*365*86400000;
+  const sales=homes.filter(a=>a.TOTSALPRICE>=50000&&a.SALE_DATE>=cut);
+  const yrs=homes.map(a=>a.YEAR_BUILT).filter(y=>y>1900);
+  const r={n:homes.length,capped,asm:med(homes.map(a=>a.TOTAL_VALUE_ASSD)),sn:sales.length,sale:med(sales.map(a=>a.TOTSALPRICE)),
+    ppsf:med(sales.map(a=>a.TOTSALPRICE/a.HEATEDAREA)),sqft:med(homes.map(a=>a.HEATEDAREA)),y1:qt(yrs,.1),y2:qt(yrs,.9)};
+  r.val=r.sn>=5?r.sale:r.asm;r.basis=r.sn>=5?'recent sales':'tax-assessed value';
+  return stat[x.id]=r}
+const $$=n=>n==null?'n/a':'$'+Math.round(n/1000).toLocaleString('en-US')+'k';
+function profHtml(r){
+  if(r===undefined)return'';
+  if(!r)return'<div class="hint">The county map did not return homes for this subdivision. Try again later.</div>';
+  if(r.few)return'<div class="hint">Too few homes in the county records to summarize ('+r.n+').</div>';
+  const row=(k,v)=>`<div><span>${k}</span>${v}</div>`;
+  return `<div class="profg">${row('Typical value',$$(r.val)+' <small>('+r.basis+')</small>')}${row('Tax-assessed (median)',$$(r.asm))}${row('Recent sales',r.sn?$$(r.sale)+' <small>median of '+r.sn+' in 3 yrs</small>':'none recorded in 3 yrs')}${row('Price per sq ft',r.ppsf?'$'+Math.round(r.ppsf):'n/a')}${row('Median home size',Math.round(r.sqft).toLocaleString('en-US')+' sq ft')}${row('Year built (most)',r.y1&&r.y2?(r.y1===r.y2?r.y1:r.y1+' to '+r.y2):'n/a')}${row('Homes counted',r.n.toLocaleString('en-US')+(r.capped?'+':''))}</div><div class="hint">Wake County tax records (CC BY 4.0), computed live. Assessed values trail market prices. Homes are parcels inside the subdivision map.</div>`}
+async function near(x,k,miles){const key=x.id+k+miles;if(key in live)return live[key];
+  const [p,w]=Q[k];const j=await gj(`${WAKE}${p}/query?where=${encodeURIComponent(w)}&geometry=${x.lon},${x.lat}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&units=esriSRUnit_Meter&distance=${Math.round((miles+commR(x))*1609.344)}&returnCountOnly=true&f=json`);
+  return live[key]=j?j.count>0:null}
+const SORTS={fit:(a,b)=>(b.fit??-1)-(a.fit??-1)||b.lots-a.lots,safe:(a,b)=>(b.rs??-1)-(a.rs??-1)||(b.fit??-1)-(a.fit??-1),gro:(a,b)=>a.gro-b.gro||(b.fit??-1)-(a.fit??-1),new:(a,b)=>(b.yr??0)-(a.yr??0)||(b.fit??-1)-(a.fit??-1),size:(a,b)=>b.lots-a.lots,price:(a,b)=>(a._val??1e12)-(b._val??1e12)||(b.fit??-1)-(a.fit??-1)};
+const sorter=()=>SORTS[$('fdSort').value]||SORTS.fit;
+/* Draw an area: click corners on the map, press Finish, and only communities inside the shape are ranked. */
+let poly=null,pts=[],drawing=false,areaLayer=null,tmp=null;
+const inPoly=(la,lo,P)=>{let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>lo)!==(b[1]>lo)&&la<(b[0]-a[0])*(lo-a[1])/(b[1]-a[1])+a[0])r=!r}return r};
+function paintDraw(){
+  if(!areaLayer)return;areaLayer.clearLayers();
+  if(drawing&&pts.length){pts.forEach(p=>L.circleMarker(p,{radius:5,color:'#0b5',weight:2,fillColor:'#fff',fillOpacity:1}).addTo(areaLayer));if(pts.length>1)L.polyline(pts,{color:'#0b5',weight:2,dashArray:'5 5'}).addTo(areaLayer)}
+  if(poly)L.polygon(poly,{color:'#0b5',weight:2,fillColor:'#0b5',fillOpacity:.08,interactive:false}).addTo(areaLayer);
+}
+function setDraw(on){
+  drawing=on;$('fdDraw').textContent=on?(pts.length>=3?'Finish area':'Cancel'):'Draw an area';
+  $('fdDraw').hidden=false;$('fdDrawClr').hidden=!(poly||on);
+  $('fdDrawMsg').textContent=on?'Click at least 3 corners on the map, then press Finish.':(poly?'Showing only communities inside your area.':'');
+  if(on){map.removeLayer(layer);map.getContainer().style.cursor='crosshair'}else{map.addLayer(layer);map.getContainer().style.cursor=''}
+  paintDraw();
+}
+function initDraw(){
+  areaLayer=L.layerGroup().addTo(map);
+  map.on('click',e=>{if(!drawing)return;pts.push([e.latlng.lat,e.latlng.lng]);setDraw(true)});
+  $('fdDraw').addEventListener('click',()=>{
+    if(!drawing){pts=[];setDraw(true);return}
+    if(pts.length>=3){poly=pts.slice();pts=[];setDraw(false);run()}else{pts=[];setDraw(false)}
+  });
+  $('fdDrawClr').addEventListener('click',()=>{const had=!!poly;poly=null;pts=[];if(drawing)setDraw(false);else setDraw(false);if(had)run()});
+}
+function run(){
+  if(!ready)return;
+  const t=$('fdTown').value,size=+$('fdSize').value,yr=+$('fdYr').value,mn=+$('fdSafe').value,gro=+$('fdGro').value,stF=$('fdSt').value;
+  const W=[+$('wSafe').value,+$('wSch').value,+$('wGro').value,+$('wNew').value];
+  const q=$('fdQ').value.trim().toLowerCase();
+  let v=C.filter(x=>{
+    if(q)return x.name.toLowerCase().includes(q);
+    if(poly&&!inPoly(x.lat,x.lon,poly))return false;
+    if(stF==='E'&&x.st!=='E')return false;if(t&&x.town!==t)return false;
+    if(x.lots<size)return false;if(yr&&(x.yr==null||x.yr<yr))return false;
+    if(mn&&(x.rs==null||x.rs<mn))return false;if(gro&&x.gro-commR(x)>gro)return false;return true;
+  }).map(x=>{let n=0,d=0;[[W[0],x.rs],[W[1],x.rsc],[W[2],x.rg],[W[3],x.rn]].forEach(([w,r])=>{if(w>0&&r!=null){n+=w*r;d+=w}});return Object.assign({},x,{fit:d?n/d:null})})
+   .sort(SORTS.fit);
+  const byPrice=$('fdSort').value==='price'&&!q;
+  const lf=q?[]:[...document.querySelectorAll('#modeFind select[data-k]')].filter(s=>+s.value>0).map(s=>[s.dataset.k,+s.value]);
+  const my=++token;
+  if(!lf.length&&!byPrice){view=v.slice().sort(sorter());$('fdLive').textContent='';finish();return}
+  const cand=v.slice(0,60);view=[];$('fdLive').textContent='Checking '+cand.length+' communities against live Wake County maps...';finish();
+  let i=0;const ok=[];
+  const worker=async()=>{while(i<cand.length&&my===token){const x=cand[i++];let pass=true;
+    if(byPrice){const r=await profile(x);if(r&&r.val)x._val=r.val}
+    for(const [k,m] of lf){if(k==='bud'){const r=await profile(x);if(r&&r.val){x._val=r.val;if(r.val>m){pass=false;break}}}else{const r=await near(x,k,m);if(r===false){pass=false;break}}}
+    if(pass)ok.push(x);
+    if(my===token){view=ok.slice().sort(sorter());finish()}}};
+  Promise.all([worker(),worker(),worker(),worker()]).then(()=>{if(my===token)$('fdLive').textContent='Checked your top '+cand.length+' matches against live Wake County maps.'+(byPrice?' Communities without enough county records are listed last.':'')});
+}
+function finish(){$('fdCnt').textContent='('+view.length+')';shown=0;$('fdList').innerHTML='';more();draw()}
+const col=v=>v==null?'#8a90a8':v>=75?'#2a7d4f':v>=50?'#7aa35a':v>=25?'#e0b66e':'#c0392b';
+function draw(){
+  if(!ready)return;layer.clearLayers();
+  $('fdLeg').innerHTML=cm==='fit'?'<i style="background:#2a7d4f"></i>Best fit<i style="background:#e0b66e"></i><i style="background:#c0392b"></i>Weaker fit':'<i style="background:#2a7d4f"></i>Safer streets<i style="background:#e0b66e"></i><i style="background:#c0392b"></i>Higher crash-risk streets';
+  const pts=view.slice(0,400);
+  pts.forEach((x,i)=>{const v=cm==='fit'?x.fit:x.rs;L.circleMarker([x.lat,x.lon],{radius:7,color:'#fff',weight:1,fillColor:col(v),fillOpacity:.9}).addTo(layer).bindTooltip(esc(x.name)).on('click',()=>focus(i))});
+  if(pts.length)map.fitBounds(L.latLngBounds(pts.map(x=>[x.lat,x.lon])).pad(.1),{maxZoom:13});
+}
+const aerial=(la,lo,w,h,r)=>{const dl=r,dn=r*(w/h)/Math.cos(la*Math.PI/180);return `https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/export?bbox=${(lo-dn).toFixed(5)},${(la-dl).toFixed(5)},${(lo+dn).toFixed(5)},${(la+dl).toFixed(5)}&bboxSR=4326&imageSR=3857&size=${w*2},${h*2}&format=jpg&f=image`};
+const SX=n=>(window.WM_SCH||{})[n]||null;
+const GR=g=>g?`grade ${g}`:'';
+/* Assigned schools: live WCPSS base attendance zones, looked up at the community's center point (same service as the address lookup). Cached per community. */
+const ATT="https://services2.arcgis.com/oqISN6Dt6ax5xklN/arcgis/rest/services/base_attendance_areas_current_/FeatureServer/0/query",asgC={};
+const SCHALL=((window.MOVING&&window.MOVING.sch)||[]).map(s=>({name:s[0],lv:s[1],lat:s[2],lon:s[3],prof:s[4],gr:s[6]}));
+const nameKey=n=>String(n||'').toLowerCase().replace(/\b(school|elementary|middle|high)\b/g,'').replace(/[^a-z0-9]/g,'');
+function matchSchool(an){const k=nameKey(an),lvl=/high/i.test(an)?'H':/middle/i.test(an)?'M':'E';return SCHALL.find(x=>x.lv===lvl&&nameKey(x.name)===k)||SCHALL.find(x=>nameKey(x.name)===k)||null}
+async function assigned(x){
+  if(x.id in asgC)return asgC[x.id];
+  const u=`${ATT}?geometry=${x.lon},${x.lat}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=schl_name,g_lvl&returnGeometry=false&f=json`;
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),7000);
+  try{const r=await fetch(u,{signal:ctl.signal});if(!r.ok)throw 0;const j=await r.json();if(j.error)throw 0;
+    const a=(j.features||[]).map(f=>f.attributes.schl_name).filter(Boolean);return asgC[x.id]=a}
+  catch(e){return null}finally{clearTimeout(t)}}
+const lvOf=n=>/high/i.test(n)?'H':/middle/i.test(n)?'M':'E';
+function asgHtml(a){
+  if(a===null)return '<div class="hint">Assigned-school lookup was unavailable just now, so only the nearest schools are shown below.</div>';
+  if(!a.length)return '<div class="hint">No assigned schools were returned for this spot. Use the nearest schools below and check with WCPSS.</div>';
+  const rows=a.map(n=>{const m=matchSchool(n);const e=m?SX(m.name):null;
+    return `<div class="hint"><b>${esc(n)}</b>${m&&m.prof!=null?`: ${m.prof.toFixed(0)}% proficient${m.gr?', growth '+esc({E:'exceeded',M:'met',N:'not met'}[m.gr]||'n/a'):''}${e&&e[0]?', state grade '+esc(e[0]):''}${e&&e[2]!=null?', '+e[2]+'% graduate in 4 years':''}`:': no rating found'}</div>`}).join('');
+  return `<div class="hint"><b>Assigned schools</b> (WCPSS base attendance zones, read live for the center of this community)</div>${rows}<div class="hint">Zones can split a community, so homes at the edges may be assigned elsewhere. Magnet and choice options are not shown. Confirm with WCPSS before relying on this.</div>`}
+/* Places of worship on the map. Source: Wake County parcels whose land-use code says church or religious use, read live for the part of the map you are looking at. Parcel records have no denomination field, so the denomination is INFERRED from the owner's registered name (for example "First Baptist Church"). When the name does not say, it shows "not stated". Not every congregation is found: those meeting in rented space, homes or schools have no worship parcel. */
+const WORW="(UPPER(TYPE_USE_DECODE) LIKE '%CHURCH%' OR UPPER(TYPE_USE_DECODE) LIKE '%RELIG%' OR UPPER(TYPE_USE_DECODE) LIKE '%WORSHIP%')";
+const DENS=[['Baptist',/BAPTIST/],['Catholic',/CATHOLIC|DIOCESE|OUR LADY/],['Methodist',/METHODIST|\bUMC\b|\bA\.?M\.?E\.?\b/],['Presbyterian',/PRESBYTERIAN|\bPCA\b|\bPCUSA\b/],['Lutheran',/LUTHERAN/],['Episcopal or Anglican',/EPISCOPAL|ANGLICAN/],['Pentecostal or Assembly of God',/ASSEMBL|PENTECOST|FOURSQUARE|CHURCH OF GOD/],['Church of Christ or Disciples',/CHURCH OF CHRIST|DISCIPLES|CHRISTIAN CHURCH/],['Latter-day Saints',/LATTER|MORMON|JESUS CHRIST OF/],['Seventh-day Adventist',/ADVENTIST/],['Quaker or Unitarian',/QUAKER|FRIENDS MEETING|UNITARIAN/],['Orthodox',/ORTHODOX|COPTIC/],['Muslim (mosque)',/ISLAM|MASJID|MOSQUE|MUSLIM|ISNA/],['Hindu',/HINDU|MANDIR|VEDIC|KRISHNA|SWAMINARAYAN/],['Jewish',/JEWISH|SYNAGOGUE|CHABAD|\bBETH\b|B'?NAI|CONGREGATION/],['Sikh',/SIKH|GURDWARA/],['Buddhist',/BUDDH|\bZEN\b/],['Non-denominational',/NON-?DENOM|COMMUNITY CHURCH|BIBLE CHURCH|FELLOWSHIP/]];
+const denOf=n=>{const u=String(n||'').toUpperCase();for(const [l,r] of DENS)if(r.test(u))return l;return 'Not stated'};
+let worLayer=null,worData=[],worTok=0,worT=null;
+const titleC=s=>String(s||'').toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase());
+function bboxCenter(g){const pts=g&&g.rings?g.rings.flat():g&&g.paths?g.paths.flat():null;if(!pts||!pts.length)return g&&g.x!=null?[g.y,g.x]:null;let a=1e9,b=-1e9,c=1e9,d=-1e9;pts.forEach(p=>{a=Math.min(a,p[1]);b=Math.max(b,p[1]);c=Math.min(c,p[0]);d=Math.max(d,p[0])});return[(a+b)/2,(c+d)/2]}
+function paintWor(){
+  if(!worLayer)return;worLayer.clearLayers();const want=$('fdDen').value;let n=0;
+  worData.forEach(w=>{if(want&&want!=='All'&&w.den!==want)return;n++;
+    L.circleMarker([w.lat,w.lon],{radius:6,color:'#fff',weight:1.5,fillColor:'#7a4aa0',fillOpacity:.95}).addTo(worLayer).bindTooltip(esc(w.name)+(w.den==='Not stated'?'':' ('+esc(w.den)+')')).bindPopup(`<b>${esc(w.name)}</b><br>${w.addr?esc(w.addr)+'<br>':''}Denomination: ${esc(w.den)}${w.den==='Not stated'?' (the record does not say)':' (inferred from the owner name)'}<br><a href="https://www.google.com/maps/search/?api=1&query=${w.lat},${w.lon}" target="_blank" rel="noopener">Google Maps</a>`)});
+  $('fdWorMsg').textContent=worData.length?`${n} place${n===1?'':'s'} of worship shown (${worData.length} found in this view). Denominations are inferred from the owner's name on county parcel records and may be incomplete or wrong.`:$('fdWorMsg').textContent}
+async function loadWor(){
+  if(!$('fdWor').checked)return;
+  if(map.getZoom()<12){$('fdWorMsg').textContent='Zoom in a little to see places of worship.';worData=[];paintWor();return}
+  const my=++worTok,b=map.getBounds();
+  const u=`${WAKE}Property/Parcels/MapServer/0/query?where=${encodeURIComponent(WORW)}&geometry=${[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()].map(v=>v.toFixed(5)).join(',')}&geometryType=esriGeometryEnvelope&inSR=4326&outSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=true&resultRecordCount=800&f=json`;
+  $('fdWorMsg').textContent='Loading places of worship...';
+  const j=await gj(u);if(my!==worTok)return;
+  if(!j){$('fdWorMsg').textContent='Wake County parcel map could not be reached just now.';return}
+  worData=(j.features||[]).map(f=>{const a=f.attributes||{},ks=Object.keys(a),ok=ks.find(k=>/^OWNER/i.test(k)),ad=ks.find(k=>/SITE.*ADDR|^ADDR|^FULLADDR/i.test(k)),c=bboxCenter(f.geometry);if(!c)return null;
+    const nm=ok&&a[ok]?titleC(a[ok]):'Place of worship';return{name:nm,den:denOf(nm),addr:ad?titleC(a[ad]):'',lat:c[0],lon:c[1]}}).filter(Boolean);
+  const have=[...new Set(worData.map(w=>w.den))].sort((x,y)=>x==='Not stated'?1:y==='Not stated'?-1:x.localeCompare(y)),cur=$('fdDen').value||'All';
+  $('fdDen').innerHTML=['All',...have].map(d=>`<option${d===cur?' selected':''}>${esc(d)}</option>`).join('');
+  paintWor()}
+function initWor(){
+  worLayer=L.layerGroup().addTo(map);$('fdDen').innerHTML='<option>All</option>';
+  $('fdWor').addEventListener('change',()=>{const on=$('fdWor').checked;$('fdDen').hidden=!on;if(on)loadWor();else{worTok++;worData=[];worLayer.clearLayers();$('fdWorMsg').textContent=''}});
+  $('fdDen').addEventListener('change',paintWor);
+  map.on('moveend',()=>{if(!$('fdWor').checked)return;clearTimeout(worT);worT=setTimeout(loadWor,400)})}
+/* Neighborhood facts from the Census Bureau (American Community Survey 5-year, 2023), for the census tract the community center falls in. Descriptive only: income, age, renters, rent. Race and ethnicity are deliberately NOT shown or scored, because a housing tool that sorts places by who lives there risks steering. Needs a free Census API key (api.census.gov/data/key_signup.html): paste it below. With no key, this block stays hidden. */
+const CENSUS_KEY='';
+const TIGER="https://tigerweb.ecm.census.gov/arcgis/rest/services/TIGERweb/Tracts_Blocks/MapServer",cenC={},tractC={};let tigerLayer=null;
+async function tractOf(x){
+  if(tigerLayer===null){const m=await gj(TIGER+'?f=json'),ls=(m&&m.layers)||[],l=ls.find(l=>/^census tracts$/i.test(l.name))||ls.find(l=>/tract/i.test(l.name)&&!/block/i.test(l.name));tigerLayer=l?l.id:-1}
+  if(tigerLayer<0)return null;
+  const j=await gj(`${TIGER}/${tigerLayer}/query?geometry=${x.lon},${x.lat}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=STATE,COUNTY,TRACT&returnGeometry=false&f=json`);
+  const a=j&&j.features&&j.features[0]&&j.features[0].attributes;return a?{s:a.STATE,c:a.COUNTY,t:a.TRACT}:null}
+async function census(x){
+  if(!CENSUS_KEY)return undefined;if(x.id in cenC)return cenC[x.id];
+  const t=await tractOf(x);if(!t)return cenC[x.id]=null;const k=t.s+t.c+t.t;
+  if(!(k in tractC)){const j=await gj(`https://api.census.gov/data/2023/acs/acs5?get=B19013_001E,B01002_001E,B25003_001E,B25003_003E,B25064_001E&for=tract:${t.t}&in=state:${t.s}&in=county:${t.c}&key=${CENSUS_KEY}`);
+    const r=Array.isArray(j)&&j[1];const v=i=>r&&+r[i]>0?+r[i]:null;
+    tractC[k]=r?{tract:t.t,inc:v(0),age:v(1),occ:v(2),rent:r&&+r[3]>=0?+r[3]:null,rentPay:v(4)}:null}
+  return cenC[x.id]=tractC[k]}
+function cenHtml(c){
+  if(c===undefined)return '';
+  if(c===null)return '<div class="hint"><b>Neighborhood facts (Census):</b> could not be loaded just now.</div>';
+  const rs=c.occ&&c.rent!=null?Math.round(c.rent/c.occ*100)+'% of households rent':null;
+  const bits=[c.inc?'Median household income $'+Math.round(c.inc).toLocaleString('en-US'):null,rs,c.rentPay?'median rent $'+Math.round(c.rentPay).toLocaleString('en-US')+' a month':null].filter(Boolean);
+  return `<div class="hint"><b>Neighborhood facts (Census tract ${esc(c.tract)}):</b> ${bits.join(' · ')||'not available'}. U.S. Census Bureau, American Community Survey 5-year estimates (2023). These describe the whole tract around this community, not the community itself, and carry a margin of error.</div>`}
+/* HOA evidence from county parcel records. Most HOAs own common land (pool, clubhouse, entrance, open space), and those parcels are listed under the association's legal name, for example "LAKE CASTLEBERRY HOMEOWNERS ASSOCIATION INC". We read parcels owned by associations near each community's center, live, and match the name to the community. This shows that an association EXISTS and its official name, and often a mailing address (frequently the management company). It does not show dues or rules. Finding nothing is not proof that there is no HOA. */
+const HOAOWN=['OWNER','OWNER1','OWNER_NAME','OWNERNAME'],hoapC={};
+const HOAKW=f=>`(UPPER(${f}) LIKE '%HOMEOWNER%' OR UPPER(${f}) LIKE '%HOME OWNER%' OR UPPER(${f}) LIKE '%OWNERS ASSOC%' OR UPPER(${f}) LIKE '%COMMUNITY ASSOC%' OR UPPER(${f}) LIKE '%PROPERTY OWNERS%' OR UPPER(${f}) LIKE '%MASTER ASSOC%' OR UPPER(${f}) LIKE '%RESIDENTS ASSOC%' OR UPPER(${f}) LIKE '% HOA%' OR UPPER(${f}) LIKE '%CONDOMINIUM ASSOC%' OR UPPER(${f}) LIKE '%NEIGHBORHOOD ASSOC%')`;
+const HSTOP=new Set(['at','of','the','and','hoa','homeowners','homeowner','home','owners','owner','association','associations','assoc','inc','community','communities','property','master','residents','phase','section','sec','ph','townhomes','townhome','villas','village','villages','estates','subdivision','condominium','condominiums','llc','corp','maintenance','neighborhood']);
+const htok=s=>String(s||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(t=>t&&!HSTOP.has(t)&&!/^\d+$/.test(t));
+const hvMi=(a,b,c,d)=>{const r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,k=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 3958.8*2*Math.asin(Math.sqrt(k))};
+async function hoaParcels(x){
+  if(x.id in hoapC)return hoapC[x.id];
+  const reach=commR(x)+.2;let j=null,fld=null;
+  for(const f of HOAOWN){
+    j=await gj(`${WAKE}Property/Parcels/MapServer/0/query?where=${encodeURIComponent(HOAKW(f))}&geometry=${x.lon},${x.lat}&geometryType=esriGeometryPoint&inSR=4326&outSR=4326&spatialRel=esriSpatialRelIntersects&units=esriSRUnit_Meter&distance=${Math.round(reach*1609.344)}&outFields=*&returnGeometry=true&resultRecordCount=120&f=json`);
+    if(j){fld=f;break}}
+  if(!j)return hoapC[x.id]=null;
+  const ct=htok(x.name),by={};
+  (j.features||[]).forEach(ft=>{const a=ft.attributes||{},ks=Object.keys(a),ok=ks.find(k=>k.toUpperCase()===fld)||ks.find(k=>/^OWNER/i.test(k)),own=ok&&a[ok]?String(a[ok]).trim():'';if(!own)return;
+    const c=bboxCenter(ft.geometry),d=c?hvMi(x.lat,x.lon,c[0],c[1]):null;
+    const mk=ks.filter(k=>/^ADDR[0-9]?$|MAIL.*ADDR|OWNER.*ADDR/i.test(k)).map(k=>a[k]).filter(v=>v&&String(v).trim()).map(v=>String(v).trim()).slice(0,3).join(', ');
+    const o=by[own]||(by[own]={owner:own,n:0,d:1e9,mail:mk});o.n++;if(d!=null&&d<o.d)o.d=d;if(!o.mail&&mk)o.mail=mk});
+  const list=Object.values(by).map(o=>{const ot=htok(o.owner),sh=ct.filter(t=>ot.includes(t)).length;return{...o,sim:ct.length?sh/ct.length:0}}).sort((p,q)=>q.sim-p.sim||p.d-q.d);
+  return hoapC[x.id]={match:list.filter(o=>o.sim>=.5),near:list.filter(o=>o.sim<.5).slice(0,3)}}
+function hoapHtml(r){
+  if(r===null)return `<div class="hint"><b>HOA from county records:</b> the county parcel map could not be reached just now.</div>`;
+  const nm=o=>`<b>${esc(titleC(o.owner))}</b> (${o.n} parcel${o.n===1?'':'s'}, ${o.d<1e8?o.d.toFixed(2)+' mi from the center':'distance unknown'})${o.mail?`, tax bills go to ${esc(titleC(o.mail))}`:''}`;
+  if(r.match.length)return `<div class="hint"><b>HOA from county records:</b> common land near this community is owned by ${r.match.slice(0,2).map(nm).join('; and ')}. The name matches this community, which is a strong sign it has a homeowners association. The mailing address is often the management company. Dues and rules are not in this record, so look the exact name up in the NC Secretary of State search or ask for the resale package.</div>`;
+  if(r.near.length)return `<div class="hint"><b>HOA from county records:</b> no association-owned land clearly matches this community's name. Association land nearby: ${r.near.map(nm).join('; ')}. These may belong to a neighboring community, a master association, or this one under a different name.</div>`;
+  return `<div class="hint"><b>HOA from county records:</b> no association-owned parcels found near this community. That does not prove there is no HOA: some associations own no land, and records can use other names.</div>`}
+/* Flood zone per community: FEMA National Flood Hazard Layer, queried live at the community's center point and in a small box (about 170 m) around it. A community can be larger than that, so this is a screening hint, not a lot-level answer. */
+const FEMA="https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query",fldC={};
+async function flood(x){
+  if(x.id in fldC)return fldC[x.id];
+  const base=`${FEMA}?where=1%3D1&geometryType=%s&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=FLD_ZONE,ZONE_SUBTY,SFHA_TF&returnGeometry=false&f=json&geometry=`;
+  const d=.0015,dn=d/Math.cos(x.lat*Math.PI/180);
+  const [p,b]=await Promise.all([gj(base.replace('%s','esriGeometryPoint')+x.lon+','+x.lat),gj(base.replace('%s','esriGeometryEnvelope')+[x.lon-dn,x.lat-d,x.lon+dn,x.lat+d].map(v=>v.toFixed(5)).join(','))]);
+  if(!p&&!b)return fldC[x.id]=null;
+  const pa=p?(p.features||[]).map(f=>f.attributes):null,ba=b?(b.features||[]).map(f=>f.attributes):null;
+  const hit=pa&&(pa.find(a=>a.SFHA_TF==='T')||pa[0]);
+  return fldC[x.id]={pt:pa===null?undefined:hit?{zone:hit.FLD_ZONE,sub:hit.ZONE_SUBTY,sfha:hit.SFHA_TF==='T'}:{zone:null},near:ba?ba.some(a=>a.SFHA_TF==='T'):undefined}}
+function fldHtml(f){
+  const src='Source: FEMA National Flood Hazard Layer, checked live. Map panels can be years old. Check msc.fema.gov for a specific address.';
+  if(f===null)return `<div class="hint"><b>Flood zone:</b> FEMA's map could not be reached just now. Check msc.fema.gov before buying.</div>`;
+  let t;
+  if(f.pt&&f.pt.sfha)t=`<b>High-risk flood zone (${esc(f.pt.zone)}) at the center of this community.</b> Lenders usually require flood insurance in these zones.`;
+  else if(f.near)t=`<b>Not in a high-risk zone at the center, but a high-risk flood zone is within about 170 m.</b> Part of this community may be affected, so check individual lots.`;
+  else if(f.pt&&f.pt.zone)t=`<b>Minimal flood hazard at the center (zone ${esc(f.pt.zone)}).</b> Not in FEMA's high-risk zone near the center. Parts of a larger community can still differ.`;
+  else t=`<b>No FEMA flood zone mapped at the center.</b> That is not the same as safe.`;
+  return `<div class="hint"><b>Flood zone:</b> ${t}</div><div class="hint">${src}</div>`}
+/* Town-level price history from Zillow's Home Value Index (data file wake-zhvi.js). Shows the town, not the individual community.
+   The chart has axes and range tabs. Hover or press and drag across it to read a month, or to compare two months. */
+const PH_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const phDate=s=>PH_MON[+s.slice(5,7)-1]+' '+s.slice(0,4);
+const phD=v=>'$'+Math.round(v).toLocaleString('en-US');
+const phK=v=>'$'+Math.round(v/1000)+'k';
+function phSeries(town){
+  const Z=window.WM_ZHVI;if(!Z||!Z.cities[town])return null;
+  const a=Z.cities[town],d=Z.dates,pts=[];
+  for(let i=0;i<a.length;i++)if(a[i]!=null)pts.push({d:d[i],v:a[i]});
+  return pts.length>24?{pts,upd:Z.updated}:null;
+}
+function priceHist(town){return phSeries(town)?`<div class="pc phc" data-town="${esc(town)}"></div>`:''}
+function phInit(el,range){
+  const S=phSeries(el.dataset.town);if(!S)return;
+  range=range||el.dataset.range||'10';el.dataset.range=range;
+  const pts=range==='all'?S.pts:S.pts.slice(-(+range*12+1)),n=pts.length;
+  const vs=pts.map(p=>p.v),lo0=Math.min(...vs),hi0=Math.max(...vs);
+  const step=[10000,25000,50000,100000].find(t=>(hi0-lo0)/t<=5)||100000;
+  const lo=Math.floor(lo0/step)*step,hi=Math.ceil(hi0/step)*step;
+  const W=360,H=210,L=46,R=10,T=10,B=26,pw=W-L-R,ph=H-T-B;
+  const X=i=>L+pw*i/(n-1),Y=v=>T+ph*(1-(v-lo)/(hi-lo));
+  let grid='',xl='';
+  for(let v=lo;v<=hi;v+=step)grid+=`<line x1="${L}" x2="${W-R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="#e1e6f0"/><text x="${L-6}" y="${(Y(v)+3.5).toFixed(1)}" text-anchor="end" class="ax">${phK(v)}</text>`;
+  const span=range==='all'?5:(+range>=10?2:1);let lastYr=-99;
+  pts.forEach((p,i)=>{const y=+p.d.slice(0,4);if(p.d.slice(5,7)==='12'||i===0||y===lastYr)return;if(y%span===0){lastYr=y;xl+=`<line x1="${X(i).toFixed(1)}" x2="${X(i).toFixed(1)}" y1="${T+ph}" y2="${T+ph+4}" stroke="#8a90a8"/><text x="${X(i).toFixed(1)}" y="${H-8}" text-anchor="middle" class="ax">${y}</text>`}});
+  const line=pts.map((p,i)=>X(i).toFixed(1)+','+Y(p.v).toFixed(1)).join(' ');
+  const area=`${X(0)},${T+ph} ${line} ${X(n-1)},${T+ph}`;
+  const tabs=[['5','5 years'],['10','10 years'],['all','Since 2000']].map(([k,t])=>`<button type="button" class="phtab${k===range?' on':''}" data-r="${k}">${t}</button>`).join('');
+  el.innerHTML=`<div class="phh"><b>${esc(el.dataset.town)} home values</b><span class="pht">${tabs}</span></div>
+<div class="phr" aria-live="polite"></div>
+<svg viewBox="0 0 ${W} ${H}" class="phsvg" role="img" aria-label="Line chart of ${esc(el.dataset.town)} typical home value, ${phDate(pts[0].d)} to ${phDate(pts[n-1].d)}, now ${phD(pts[n-1].v)}">${grid}${xl}
+<line x1="${L}" x2="${L}" y1="${T}" y2="${T+ph}" stroke="#8a90a8"/><line x1="${L}" x2="${W-R}" y1="${T+ph}" y2="${T+ph}" stroke="#8a90a8"/>
+<polygon points="${area}" fill="#dfe6f5" opacity=".7"/><polyline points="${line}" fill="none" stroke="#1b2d5e" stroke-width="2" stroke-linejoin="round"/>
+<rect class="phsel" x="0" y="${T}" width="0" height="${ph}" fill="#e0b66e" opacity=".28"/>
+<line class="phx" x1="0" x2="0" y1="${T}" y2="${T+ph}" stroke="#14214f" stroke-width="1" visibility="hidden"/>
+<circle class="phd0" r="4" fill="#fff" stroke="#14214f" stroke-width="2" visibility="hidden"/><circle class="phd" r="4.5" fill="#e0b66e" stroke="#14214f" stroke-width="2" visibility="hidden"/>
+</svg>
+<div class="hint">Hover or drag across the chart. Press and drag to measure the change between two months. This is the Zillow Home Value Index for the whole town (all homes, middle price tier), so it describes ${esc(el.dataset.town)} and not this community. Source: Zillow Research, updated ${esc(S.upd)}.</div>`;
+  const svg=el.querySelector('svg'),ro=el.querySelector('.phr'),sel=svg.querySelector('.phsel'),vx=svg.querySelector('.phx'),d0=svg.querySelector('.phd0'),d1=svg.querySelector('.phd');
+  const pc=(a,b)=>(b>=a?'+':'')+((b/a-1)*100).toFixed(1)+'%';
+  const first=pts[0],last=pts[n-1];
+  const rest=()=>{sel.setAttribute('width',0);[vx,d0,d1].forEach(e=>e.setAttribute('visibility','hidden'));
+    ro.innerHTML=`<b>${phD(last.v)}</b> in ${phDate(last.d)}<span>${pc(first.v,last.v)} since ${phDate(first.d)}</span>`};
+  const idx=e=>{const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W;return Math.max(0,Math.min(n-1,Math.round((x-L)/pw*(n-1))))};
+  const show=(i,anchor)=>{
+    const p=pts[i];d1.setAttribute('cx',X(i));d1.setAttribute('cy',Y(p.v));d1.setAttribute('visibility','visible');
+    if(anchor==null){d0.setAttribute('visibility','hidden');sel.setAttribute('width',0);vx.setAttribute('x1',X(i));vx.setAttribute('x2',X(i));vx.setAttribute('visibility','visible');
+      ro.innerHTML=`<b>${phD(p.v)}</b> in ${phDate(p.d)}<span>${pc(first.v,p.v)} since ${phDate(first.d)}</span>`}
+    else{const q=pts[anchor],a=Math.min(i,anchor),b=Math.max(i,anchor);vx.setAttribute('visibility','hidden');
+      d0.setAttribute('cx',X(anchor));d0.setAttribute('cy',Y(q.v));d0.setAttribute('visibility','visible');
+      sel.setAttribute('x',X(a));sel.setAttribute('width',X(b)-X(a));
+      const lo_=anchor<=i?q:p,hi_=anchor<=i?p:q;
+      ro.innerHTML=`<b>${pc(lo_.v,hi_.v)}</b> from ${phDate(lo_.d)} to ${phDate(hi_.d)}<span>${phD(lo_.v)} to ${phD(hi_.v)}, ${(hi_.v>=lo_.v?'up ':'down ')+phD(Math.abs(hi_.v-lo_.v))}</span>`}
+  };
+  let anchor=null;
+  svg.addEventListener('pointerdown',e=>{anchor=idx(e);try{svg.setPointerCapture(e.pointerId)}catch(_){}show(anchor,anchor)});
+  svg.addEventListener('pointermove',e=>{const i=idx(e);show(i,anchor)});
+  svg.addEventListener('pointerup',()=>{anchor=null});
+  svg.addEventListener('pointerleave',e=>{if(anchor==null)rest()});
+  svg.addEventListener('pointercancel',()=>{anchor=null;rest()});
+  el.querySelectorAll('.phtab').forEach(t=>t.addEventListener('click',()=>phInit(el,t.dataset.r)));
+  rest();
+}
+/* HOA block. No complete public list of Wake County HOAs exists, so nothing is guessed: we show verified entries from wake-hoa.js when present, plus the official places to check. */
+function hoaBlock(x){
+  const H=(window.WM_HOA||{})[x.name+'|'+x.town],nm=encodeURIComponent(x.name);
+  const KIND={hoa:'homeowner or condominium association',nbhd:'neighborhood association (a voluntary group, which may not collect dues)',none:'community with no HOA'},apexReg=H&&/apexnc\.org/.test(H.src);
+  let fact;
+  if(H){
+    const bits=[(apexReg?'Listed in the Town of Apex Neighborhood Registry as a ':'Listed as a ')+(KIND[H.kind]||'community'),H.board===1?'has a leadership board':(H.board===0&&H.kind!=='none'?'no leadership board':''),H.mgr?'management company: '+esc(H.mgr):'',H.dues?'dues '+esc(H.dues):''].filter(Boolean);
+    fact=`<div class="hint"><b>Verified:</b> ${bits.join('; ')}.${H.note?' '+esc(H.note):''}${H.web?` <a href="${esc(H.web)}" target="_blank" rel="noopener">Neighborhood site</a>.`:''} <a href="${esc(H.src)}" target="_blank" rel="noopener">Source</a>, checked ${esc(H.asof)}. Dues are not listed there: confirm them before buying.</div>`;
+  }else if(x.town==='Apex'){
+    fact='<div class="hint">Not in the Town of Apex Neighborhood Registry. Registration is voluntary, so this does not mean there is no HOA. Dues and rules: <b>not verified</b>.</div>';
+  }else{
+    fact='<div class="hint">HOA name, dues and rules: <b>not verified</b>. No complete public list exists for this town, so we do not guess.</div>';
+  }
+  return `<div class="hoa"><div class="hint"><b>HOA and covenants</b></div>${fact}<div class="lk"><a href="https://rodcrpi.wake.gov/booksweb" target="_blank" rel="noopener">Recorded covenants (Register of Deeds)</a><a href="https://www.sosnc.gov/online_services/search" target="_blank" rel="noopener">NC Secretary of State</a><a href="https://www.google.com/search?q=${nm}+${x.town==='Unincorporated'?'':encodeURIComponent(x.town)+'+'}NC+homeowners+association+dues" target="_blank" rel="noopener">Search dues</a></div><div class="hint">In the state search, try "${esc(x.name)} homeowners" or "owners association". Before buying, ask for the HOA's declaration, current dues, any special assessments, and the budget and reserve statement.</div></div>`;
+}
+function card(x,i){
+  const best=['E','M','H'].map(k=>x[k]&&x[k][1]<=3&&x[k][3]?x[k][3]:null).filter(Boolean);
+  const sch=(k,lab)=>{if(!x[k])return'';const c=SCH[x[k][0]];return `<div class="sch">${c?`<img loading="lazy" alt="" src="${aerial(c[0],c[1],84,58,.0012)}">`:''}<div><span>${lab}</span>${esc(x[k][0])}<br>${x[k][1]} mi${x[k][2]!=null?', '+x[k][2]+'% proficient':''}${x[k][3]?', '+GR(x[k][3]):''}${(()=>{const e=SX(x[k][0]);return e&&e[2]!=null?', '+e[2]+'% graduate in 4 years':''})()}</div></div>`};
+  const q=encodeURIComponent(x.name+' '+(x.town==='Unincorporated'?'':x.town+' ')+'NC');
+  return `<div class="res" id="fr${i}"><div class="rh" data-i="${i}"><div class="pwrap"><img loading="lazy" data-mly="${i}" alt="Street photo near ${esc(x.name)}" src="${aerial(x.lat,x.lon,150,120,.0016)}"></div><div class="rb">
+  <div class="rt"><b>${esc(x.name)}${x.ns<6?'<span class="tag">few streets</span>':''}${x.st==='P'?'<span class="tag">planned</span>':''}</b><span class="fit" data-t="${x.fit==null?'':x.fit>=80?'hi':x.fit>=60?'mid':'lo'}">${x.fit==null?'':Math.round(x.fit)}</span></div>
+  <div class="sub">${x.town==='Unincorporated'?'Outside town limits':esc(x.town)} · ${x.lots} lots${x.yr?' · '+x.yr:''}</div>
+  <div class="chips">${x._val?`<span class="chip2">~${$$(x._val)}</span>`:''}${x.rs==null?'<span class="chip2">No street data</span>':`<span class="chip2">Safer than ${Math.round(x.rs)}%</span>`}<span class="chip2">Grocery ${x.gro} mi</span>${best.length?`<span class="chip2">Schools ${best.join('/')}</span>`:''}<a class="chip2" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${x.lat},${x.lon}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Street View</a><label class="cmpbox"><input type="checkbox" data-cmp="${x.id}"${cmpSel.includes(x.id)?' checked':''}> Compare</label></div></div></div>
+  <details class="rd" data-i="${i}"><summary style="padding:8px 0;cursor:pointer;font-size:13px;color:var(--muted)">Details</summary><div class="prof"><div class="hint">Open to load homes and prices.</div></div><div class="ph"></div><div class="asg"><div class="hint">Open to load assigned schools.</div></div><div class="fld"></div><div class="cen"></div>${priceHist(x.town)}${hoaBlock(x)}<div class="hoap"></div>
+  ${sch('E','Nearest elementary')}${sch('M','Nearest middle')}${sch('H','Nearest high')}
+  <div class="hint">Nearest schools, not necessarily assigned. Check WCPSS before deciding.</div>
+  <div class="lk"><a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${x.lat},${x.lon}" target="_blank" rel="noopener"><b>Street View</b></a><a href="https://www.google.com/maps/search/?api=1&query=${x.lat},${x.lon}" target="_blank" rel="noopener">Google Maps</a><a href="https://maps.apple.com/?ll=${x.lat},${x.lon}&q=${encodeURIComponent(x.name)}" target="_blank" rel="noopener">Apple Maps</a><a href="https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lon}" target="_blank" rel="noopener">Directions</a><a href="https://www.google.com/search?q=${q}+HOA" target="_blank" rel="noopener">Search for HOA</a><a href="https://www.facebook.com/search/groups/?q=${q}" target="_blank" rel="noopener">Search Facebook groups</a></div></details></div>`;
+}
+
+const MLY='MLY|30446825198250931|f584399d18f13a370a41279c8f7bcdc4',mly={};
+async function photos(x){if(x.id in mly)return mly[x.id];const d=.0016,dn=d/Math.cos(x.lat*Math.PI/180);
+  const j=await gj(`https://graph.mapillary.com/images?access_token=${encodeURIComponent(MLY)}&fields=id,thumb_1024_url,captured_at,is_pano,computed_geometry&bbox=${(x.lon-dn).toFixed(5)},${(x.lat-d).toFixed(5)},${(x.lon+dn).toFixed(5)},${(x.lat+d).toFixed(5)}&limit=40`);
+  /* Closest photos to the community center first (30 m steps), newest first within each step. Panoramas and photos older than 2018 are skipped. */
+  const dist=p=>{const c=p.computed_geometry&&p.computed_geometry.coordinates;if(!c)return 999;const dy=(c[1]-x.lat)*111000,dx=(c[0]-x.lon)*111000*Math.cos(x.lat*Math.PI/180);return Math.sqrt(dx*dx+dy*dy)};
+  const a=j&&j.data?j.data.filter(p=>!p.is_pano&&p.thumb_1024_url&&p.captured_at>=1514764800000).sort((p,q)=>Math.floor(dist(p)/30)-Math.floor(dist(q)/30)||q.captured_at-p.captured_at).map(p=>p.thumb_1024_url):[];
+  return mly[x.id]=a}
+const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const im=e.target;io.unobserve(im);
+  photos(view[+im.dataset.mly]).then(a=>{if(a[0]){im.src=a[0];im.parentNode.insertAdjacentHTML('beforeend','<span class="cr">Mapillary</span>')}})}),{rootMargin:'200px'}):null;
+function watch(){if(io)document.querySelectorAll('#fdList img[data-mly]:not([data-w])').forEach(im=>{im.dataset.w=1;io.observe(im)})}
+$('fdList').addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('rd')||!d.open||d.dataset.p)return;d.dataset.p=1;const xx=view[+d.dataset.i];d.querySelector('.prof').innerHTML='<div class="hint">Loading homes and prices from Wake County...</div>';
+  d.querySelector('.asg').innerHTML='<div class="hint">Looking up assigned schools from WCPSS...</div>';assigned(xx).then(a=>{d.querySelector('.asg').innerHTML=asgHtml(a)});
+  d.querySelector('.fld').innerHTML='<div class="hint">Checking FEMA flood zone...</div>';flood(xx).then(f=>{d.querySelector('.fld').innerHTML=fldHtml(f)});
+  census(xx).then(c=>{d.querySelector('.cen').innerHTML=cenHtml(c)});
+  {const pcEl=d.querySelector('.phc');if(pcEl)phInit(pcEl)}d.querySelector('.hoap').innerHTML='<div class="hint">Checking county records for an HOA...</div>';hoaParcels(xx).then(r=>{d.querySelector('.hoap').innerHTML=hoapHtml(r)});profile(xx).then(r=>{if(r&&r.val)xx._val=r.val;d.querySelector('.prof').innerHTML=profHtml(r)});
+  photos(view[+d.dataset.i]).then(a=>{d.querySelector('.ph').innerHTML=a.slice(0,3).map(u=>`<img loading="lazy" alt="Street photo near this community" src="${u}">`).join('')+(a.length?'<div class="hint">Street-level photos near this community, not specific homes. &copy; Mapillary contributors, CC BY-SA.</div>':'')})},true);
+function more(){const n=Math.min(shown+20,view.length);let h='';for(let i=shown;i<n;i++)h+=card(view[i],i);$('fdList').insertAdjacentHTML('beforeend',h);shown=n;watch();$('fdMore').hidden=shown>=view.length;if(!view.length)$('fdList').innerHTML='<p>No communities match.'+($('fdSt').value==='E'?' Planned communities are hidden: turn on Include planned under More options.':'')+' Try loosening a limit.</p>'}
+
+const cmpSel=[];
+const upBar=()=>{$('fdCmpBar').hidden=!cmpSel.length;$('fdCmpN').textContent=cmpSel.length+' selected (up to 4)'};
+function toggleCmp(id,box){const i=cmpSel.indexOf(id);
+  if(i>=0){cmpSel.splice(i,1)}else{if(cmpSel.length>=4){box.checked=false;$('fdLive').textContent='You can compare up to 4 communities. Remove one first.';return}cmpSel.push(id)}
+  upBar();if(!$('fdCmpPanel').hidden)openCmp()}
+async function openCmp(){
+  const cs=cmpSel.map(id=>C[id]);const P=$('fdCmpPanel');
+  if(cs.length<2){P.hidden=cs.length===0;$('fdCmpTbl').innerHTML='';if(cs.length===1){P.hidden=false;$('fdCmpTbl').innerHTML='<tr><td>Pick at least 2 communities to compare.</td></tr>'}return}
+  P.hidden=false;
+  const sc=(x,k)=>x[k]?`${esc(x[k][0])}<br>${x[k][1]} mi${x[k][2]!=null?', '+x[k][2]+'% proficient':''}${x[k][3]?', grade '+x[k][3]:''}${(()=>{const e=SX(x[k][0]);return e&&e[2]!=null?', '+e[2]+'% graduate':''})()}`:'n/a';
+  const base=[['Town',x=>x.town==='Unincorporated'?'Outside town limits':esc(x.town)],['Lots',x=>x.lots],['Approved',x=>x.yr||'n/a'],
+   ['Safer than',x=>x.rs==null?'n/a':Math.round(x.rs)+'% of Wake communities',x=>x.rs,1],['Nearest grocery',x=>x.gro+' mi',x=>x.gro,-1],
+   ['Elementary',x=>sc(x,'E')],['Middle',x=>sc(x,'M')],['High',x=>sc(x,'H')]];
+  const price=[['Typical value',r=>r&&r.val?$$(r.val)+' ('+r.basis+')':'n/a',r=>r&&r.val,-1],['Tax-assessed (median)',r=>r&&r.asm?$$(r.asm):'n/a',r=>r&&r.asm,-1],['Recent sales',r=>r&&r.sn?$$(r.sale)+' ('+r.sn+' in 3 yrs)':'none'],['Price per sq ft',r=>r&&r.ppsf?'$'+Math.round(r.ppsf):'n/a',r=>r&&r.ppsf,-1],['Median home size',r=>r&&r.sqft?Math.round(r.sqft).toLocaleString('en-US')+' sq ft':'n/a'],['Year built (most)',r=>r&&r.y1?(r.y1===r.y2?r.y1:r.y1+' to '+r.y2):'n/a']];
+  const best=(vals,dir)=>{if(!dir)return -1;const v=vals.map((x,i)=>[x,i]).filter(p=>p[0]!=null&&!isNaN(p[0]));if(v.length<2)return -1;return v.reduce((a,b)=>(dir>0?b[0]>a[0]:b[0]<a[0])?b:a)[1]};
+  const row=(lab,cells,b)=>`<tr><td>${lab}</td>${cells.map((c,i)=>`<td${i===b?' class="best"':''}>${c}</td>`).join('')}</tr>`;
+  let h='<tr><td></td>'+cs.map(x=>`<th>${esc(x.name)} <button class="rm" data-rm="${x.id}" aria-label="Remove">&times;</button></th>`).join('')+'</tr>';
+  base.forEach(([l,f,v,d])=>{h+=row(l,cs.map(f),v?best(cs.map(v),d):-1)});
+  const asCell=a=>{if(a===undefined)return 'Loading...';if(a===null)return 'unavailable';if(!a.length)return 'none found';return a.map(n=>{const m=matchSchool(n);return esc(n)+(m&&m.prof!=null?' ('+m.prof.toFixed(0)+'% proficient)':'')}).join('<br>')};
+  const flCell=f=>{if(f===undefined)return 'Loading...';if(f===null)return 'unavailable';if(f.pt&&f.pt.sfha)return 'High-risk zone '+esc(f.pt.zone);if(f.near)return 'High-risk zone within 170 m';return f.pt&&f.pt.zone?'Minimal (zone '+esc(f.pt.zone)+')':'None mapped'};
+  const hoCell=r=>{if(r===undefined)return 'Loading...';if(r===null)return 'unavailable';if(r.match.length)return esc(titleC(r.match[0].owner));if(r.near.length)return 'No clear match (land nearby owned by '+esc(titleC(r.near[0].owner))+')';return 'No association land found'};
+  const render=(ps,as,fl,ho)=>{let t=h;t+=row('HOA (from county records)',cs.map((x,i)=>hoCell(ho&&ho[i])));t+=row('Assigned schools (live, WCPSS)',cs.map((x,i)=>asCell(as&&as[i])));t+=row('Flood zone (FEMA, at center)',cs.map((x,i)=>flCell(fl&&fl[i])));price.forEach(([l,f,v,d])=>{t+=row(l,ps.map(f),v?best(ps.map(v),d):-1)});t+=row('Street view',cs.map(x=>`<a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${x.lat},${x.lon}" target="_blank" rel="noopener">Open</a>`));t+=row('Map and directions',cs.map(x=>`<a href="https://www.google.com/maps/search/?api=1&query=${x.lat},${x.lon}" target="_blank" rel="noopener">Google Maps</a> · <a href="https://maps.apple.com/?ll=${x.lat},${x.lon}&q=${encodeURIComponent(x.name)}" target="_blank" rel="noopener">Apple Maps</a> · <a href="https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lon}" target="_blank" rel="noopener">Directions</a>`));$('fdCmpTbl').innerHTML=t};
+  render(cs.map(()=>undefined));
+  const my=++cmpTok;const [ps,as,fl,ho]=await Promise.all([Promise.all(cs.map(x=>profile(x))),Promise.all(cs.map(x=>assigned(x))),Promise.all(cs.map(x=>flood(x))),Promise.all(cs.map(x=>hoaParcels(x)))]);if(my===cmpTok)render(ps.map(p=>p&&!p.few?p:null),as,fl,ho);
+  if(my===cmpTok)$('fdCmpPanel').scrollIntoView({behavior:'smooth',block:'nearest'})}
+let cmpTok=0;
+$('fdCmpPrint').onclick=()=>{
+  const cs=cmpSel.map(id=>C[id]);if(cs.length<2)return;
+  const d=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+  $('fdCmpHead').innerHTML=`<h2>Wake Mapped: ${cs.map(x=>esc(x.name)).join(' vs. ')}</h2>Prepared ${d}. Schools, flood zones and home prices were read live from Wake County, WCPSS and FEMA when this was made.`;
+  $('fdCmpFoot').innerHTML=`<b>How to read this.</b> Safer-than is the percent of Wake communities whose streets have a higher modeled crash risk (Wake Mapped model, NCDOT crashes 2007 to 2025). School ratings are NC DPI results; assigned schools come from WCPSS zones at the community's center, so homes at the edges can differ. Flood zones are from FEMA's flood map at the community's center and may be years old. Prices are county records and town-level estimates, not appraisals. This is a screening tool, not advice. Reopen these results: ${esc(shareUrl())}`;
+  document.body.classList.add('pcmp');
+  const done=()=>{document.body.classList.remove('pcmp');window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
+  setTimeout(()=>window.print(),50)};
+$('fdCmpOpen').onclick=openCmp;$('fdCmpClose').onclick=()=>{$('fdCmpPanel').hidden=true};
+$('fdCmpClear').onclick=()=>{cmpSel.length=0;upBar();$('fdCmpPanel').hidden=true;document.querySelectorAll('#fdList input[data-cmp]').forEach(b=>b.checked=false)};
+$('fdCmpTbl').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const id=+b.dataset.rm;const i=cmpSel.indexOf(id);if(i>=0)cmpSel.splice(i,1);const cb=document.querySelector('#fdList input[data-cmp="'+id+'"]');if(cb)cb.checked=false;upBar();openCmp()});
+$('fdMore').onclick=more;
+$('fdShare').onclick=async()=>{const u=shareUrl(),b=$('fdShare');try{await navigator.clipboard.writeText(u);b.textContent='Link copied';setTimeout(()=>{b.textContent='Copy link to these results'},2500)}catch(e){window.prompt('Copy this link:',u)}};
+$('fdList').addEventListener('click',e=>{const cb=e.target.closest('input[data-cmp]');if(cb){toggleCmp(+cb.dataset.cmp,cb);return}if(e.target.closest('.cmpbox'))return;const r=e.target.closest('.rh');if(r)focus(+r.dataset.i,true)});
+function focus(i,fly){const x=view[i];if(!x)return;document.querySelectorAll('#modeFind .res.sel').forEach(e=>e.classList.remove('sel'));while(shown<=i)more();
+  const el=$('fr'+i);if(el){el.classList.add('sel');if(!fly)el.scrollIntoView({behavior:'smooth',block:'center'})}map.flyTo([x.lat,x.lon],14,{duration:.6})}
+})();
+</script>
+<script>
+(function(){
+const A=document.getElementById('modeAddr'),F=document.getElementById('modeFind'),ta=document.getElementById('tabAddr'),tf=document.getElementById('tabFind');
+function mode(m){const f=m==='find';A.hidden=f;F.hidden=!f;ta.classList.toggle('on',!f);tf.classList.toggle('on',f);
+  if(f&&window.__findShow)window.__findShow();try{if(!(f&&/^#find/.test(location.hash)))history.replaceState(null,'',f?'#find':location.pathname+location.search)}catch(e){}}
+ta.onclick=()=>mode('addr');tf.onclick=()=>mode('find');
+if(/^#find/.test(location.hash))window.addEventListener('load',()=>mode('find'));
+})();
+</script>
+</body>
+</html>

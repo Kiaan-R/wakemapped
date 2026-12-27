@@ -1,0 +1,487 @@
+<!DOCTYPE html><html lang="en"><head>
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Research: evidence, how a score is made, methodology and corridor reports | Wake Mapped</title>
+<meta name="description" content="How the Wake Mapped crash-risk model was tested on crashes it had not seen, how it compares to simple rules, and where it falls short.">
+<style>
+#sec-evidence .ev{max-width:900px;margin:0 auto;padding:56px 28px 0}
+#sec-evidence .ev h1{font-size:clamp(30px,4.6vw,44px);line-height:1.1;margin:0 0 14px}
+#sec-evidence .ev .lead{font-size:19px;color:var(--muted);max-width:680px;margin:0 0 8px}
+#sec-evidence .ev h2{font-size:26px;margin:64px 0 8px;line-height:1.2}
+#sec-evidence .ev p{font-size:16.5px;max-width:700px;margin:0 0 14px}
+#sec-evidence .ev .small{font-size:15px;color:var(--muted)}
+#sec-evidence table.t{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);margin:18px 0 8px;font-size:15px}
+#sec-evidence table.t th{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;padding:11px 14px;border-bottom:1px solid var(--border2);background:var(--surface2)}
+#sec-evidence table.t td{padding:11px 14px;border-bottom:1px solid var(--border)}
+#sec-evidence table.t tr:last-child td{border-bottom:0}
+#sec-evidence table.t td.n,#sec-evidence table.t th.n{font-family:var(--M);text-align:right;white-space:nowrap}
+#sec-evidence table.t tr.hl td{background:var(--surface2);font-weight:600}
+#sec-evidence .ev ul{padding-left:20px;max-width:700px}
+#sec-evidence .ev li{margin:0 0 10px;font-size:16.5px}
+@media(max-width:700px){#sec-evidence table.t{font-size:13.5px}
+#sec-evidence table.t td,#sec-evidence table.t th{padding:9px 8px}}
+
+
+
+.rs-head{max-width:1080px;margin:0 auto;padding:36px 28px 8px}
+.rs-head h1{font-size:34px;margin:0 0 8px}
+.rs-head p{color:var(--muted);max-width:720px;margin:0}
+.rs-bar{position:sticky;top:var(--wm-nav);z-index:800;background:var(--bg);border-bottom:1px solid var(--border);margin-top:18px}
+.rs-bar .in{max-width:1080px;margin:0 auto;padding:0 28px;display:flex;gap:6px;flex-wrap:wrap}
+.rs-bar a{padding:14px 16px;font-weight:600;font-size:16px;color:var(--muted);text-decoration:none;border-bottom:3px solid transparent}
+.rs-bar a:hover{color:var(--text)}
+.rs-bar a.on{color:var(--navy);border-bottom-color:#e0b66e}
+.rs-sec{padding-top:24px}
+.rs-sec>.rs-title{max-width:1080px;margin:0 auto;padding:12px 28px 0;font-family:var(--D);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--navy2)}
+#sec-evidence .ev{max-width:1080px;margin:0 auto;padding:8px 28px 0}
+
+#sec-scores .ev{max-width:900px;margin:0 auto;padding:56px 28px 0}
+#sec-scores .ev h1{font-size:clamp(30px,4.6vw,44px);line-height:1.1;margin:0 0 14px}
+#sec-scores .ev .lead{font-size:19px;color:var(--muted);max-width:680px;margin:0 0 8px}
+#sec-scores .ev h2{font-size:26px;margin:64px 0 8px;line-height:1.2}
+#sec-scores .ev p{font-size:16.5px;max-width:700px;margin:0 0 14px}
+#sec-scores .ev .small{font-size:15px;color:var(--muted)}
+#sec-scores table.t{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);margin:18px 0 8px;font-size:15px}
+#sec-scores table.t th{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;padding:11px 14px;border-bottom:1px solid var(--border2);background:var(--surface2)}
+#sec-scores table.t td{padding:11px 14px;border-bottom:1px solid var(--border)}
+#sec-scores table.t tr:last-child td{border-bottom:0}
+#sec-scores table.t td.n,#sec-scores table.t th.n{font-family:var(--M);text-align:right;white-space:nowrap}
+#sec-scores table.t tr.hl td{background:var(--surface2);font-weight:600}
+#sec-scores .ev ul{padding-left:20px;max-width:700px}
+#sec-scores .ev li{margin:0 0 10px;font-size:16.5px}
+#sec-scores table.t td,#sec-scores table.t th{padding:9px 8px}}
+#sec-scores .ev{max-width:1080px;margin:0 auto;padding:8px 28px 0}
+#sec-scores .ev h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--navy2);margin:0 0 10px}
+#sec-scores .sc-flow{display:grid;grid-template-columns:1fr 26px 1fr 26px 1fr 26px 1fr;gap:0;margin:26px 0 8px;align-items:stretch}
+#sec-scores .sc-col{border-top:3px solid var(--navy);padding:12px 4px 0 0}
+#sec-scores .sc-col ul{list-style:none;padding:0;margin:0}
+#sec-scores .sc-col li{font-size:14.5px;line-height:1.5;margin:0 0 8px}
+#sec-scores .sc-arrow{display:flex;justify-content:center;padding-top:6px}
+#sec-scores .sc-arrow:before{content:"\2192";color:#c8973a;font-weight:800;font-size:20px}
+@media(max-width:820px){#sec-scores .sc-flow{grid-template-columns:1fr}#sec-scores .sc-arrow{padding:4px 0}#sec-scores .sc-arrow:before{content:"\2193"}}
+#sec-scores .sc-t td{vertical-align:top;font-size:14.5px;line-height:1.5}
+#sec-scores .sc-t td:first-child{font-weight:600;white-space:nowrap}
+@media(max-width:700px){#sec-scores .sc-t td:first-child{white-space:normal}}
+#sec-scores .sc-tile{display:flex;gap:22px;align-items:center;background:var(--navy-deep);color:#fff;border-left:5px solid #c62a2a;padding:22px 26px;margin:18px 0 22px;max-width:760px}
+#sec-scores .sc-tile b{color:#fff}
+#sec-scores .sc-big{font-family:var(--D);font-weight:800;font-size:72px;line-height:1;letter-spacing:-.04em;color:#e0b66e}
+#sec-scores .sc-tile div:last-child{font-size:15.5px;line-height:1.5}
+@media(max-width:560px){#sec-scores .sc-tile{flex-direction:column;align-items:flex-start;gap:10px}}
+#sec-scores table.sc-cap td.bar{background-image:linear-gradient(var(--navy2),var(--navy2));background-repeat:no-repeat;background-position:left bottom;background-size:var(--w) 3px}
+#sec-scores a{color:var(--navy2);text-decoration:underline;text-decoration-color:#b9c3dd;text-underline-offset:3px}
+#sec-scores a:hover{text-decoration-color:var(--navy2)}
+#sec-scores .sc-miss{border-left:4px solid #c62a2a;padding:2px 0 2px 22px;max-width:740px}
+#sec-scores .sc-dl{list-style:none;padding:0;max-width:760px}
+#sec-scores .sc-dl li{border-top:1px solid var(--border);padding:11px 0;margin:0;font-size:16px}
+#sec-scores .sc-dl li:last-child{border-bottom:1px solid var(--border)}
+#sec-methodology .ev{max-width:1080px;margin:0 auto;padding:56px 28px 0}
+#sec-methodology .ev h1{font-size:clamp(30px,4.6vw,44px);line-height:1.1;margin:0 0 14px}
+#sec-methodology .ev .lead{font-size:19px;color:var(--muted);max-width:680px;margin:0 0 8px}
+#sec-methodology .ev h2{font-size:26px;margin:56px 0 8px;line-height:1.2}
+#sec-methodology .ev h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--navy2);margin:26px 0 6px}
+#sec-methodology .ev h4{font-size:19px;line-height:1.3;color:var(--navy);margin:34px 0 6px}
+#sec-methodology .ev p{font-size:16.5px;max-width:720px;margin:0 0 14px}
+#sec-methodology .ev .by{font-size:14.5px;color:var(--muted)}
+#sec-methodology .cr-src{font-size:14px!important;color:var(--muted);margin:-4px 0 14px!important}
+#sec-methodology a{color:var(--navy2);text-decoration:underline;text-decoration-color:#b9c3dd;text-underline-offset:3px}
+#sec-methodology table.t{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);margin:18px 0 8px;font-size:15px}
+#sec-methodology table.t th{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;padding:11px 14px;border-bottom:1px solid var(--border2);background:var(--surface2)}
+#sec-methodology table.t td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.5}
+#sec-methodology table.t tr:last-child td{border-bottom:0}
+#sec-methodology table.t td.n,#sec-methodology table.t th.n{font-family:var(--M);text-align:right;white-space:nowrap}
+#sec-methodology .tw{overflow-x:auto}
+#sec-methodology .cr-opts{max-width:740px;padding-left:22px}
+#sec-methodology .cr-opts li{margin:0 0 14px;font-size:16.5px;line-height:1.55}
+#sec-methodology .cr-opts b{color:var(--navy)}
+#sec-corridors .ev{max-width:1080px;margin:0 auto;padding:56px 28px 0}
+#sec-corridors .ev h1{font-size:clamp(30px,4.6vw,44px);line-height:1.1;margin:0 0 14px}
+#sec-corridors .ev .lead{font-size:19px;color:var(--muted);max-width:680px;margin:0 0 8px}
+#sec-corridors .ev h2{font-size:26px;margin:56px 0 8px;line-height:1.2}
+#sec-corridors .ev h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--navy2);margin:26px 0 6px}
+#sec-corridors .ev h4{font-size:19px;line-height:1.3;color:var(--navy);margin:34px 0 6px}
+#sec-corridors .ev p{font-size:16.5px;max-width:720px;margin:0 0 14px}
+#sec-corridors .ev .by{font-size:14.5px;color:var(--muted)}
+#sec-corridors .cr-src{font-size:14px!important;color:var(--muted);margin:-4px 0 14px!important}
+#sec-corridors a{color:var(--navy2);text-decoration:underline;text-decoration-color:#b9c3dd;text-underline-offset:3px}
+#sec-corridors table.t{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);margin:18px 0 8px;font-size:15px}
+#sec-corridors table.t th{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;padding:11px 14px;border-bottom:1px solid var(--border2);background:var(--surface2)}
+#sec-corridors table.t td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.5}
+#sec-corridors table.t tr:last-child td{border-bottom:0}
+#sec-corridors table.t td.n,#sec-corridors table.t th.n{font-family:var(--M);text-align:right;white-space:nowrap}
+#sec-corridors .tw{overflow-x:auto}
+#sec-corridors .cr-opts{max-width:740px;padding-left:22px}
+#sec-corridors .cr-opts li{margin:0 0 14px;font-size:16.5px;line-height:1.55}
+#sec-corridors .cr-opts b{color:var(--navy)}
+#sec-corridors .cr-tabs{display:flex;gap:30px;border-bottom:1px solid var(--border2);margin:26px 0 0;flex-wrap:wrap}
+#sec-corridors .cr-tabs .ntb{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:10px 0;font:700 16px var(--B);color:var(--muted);cursor:pointer}
+#sec-corridors .cr-tabs .ntb:hover{color:var(--text)}
+#sec-corridors .cr-tabs .ntb.active{color:var(--navy);border-bottom-color:var(--navy)}
+#sec-corridors .tab{display:none}#sec-corridors .tab.active{display:block}
+#sec-corridors .tab>h2:first-child{margin-top:34px}
+#sec-corridors .cr-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin:22px 0 4px;max-width:1000px}
+#sec-corridors .cr-nums b{display:block;font-family:var(--D);font-size:34px;line-height:1.05;letter-spacing:-.02em;color:var(--navy)}
+#sec-corridors .cr-nums span{display:block;font-size:14.5px;line-height:1.4;color:var(--muted);margin-top:6px}
+@media(max-width:820px){#sec-corridors .cr-nums{grid-template-columns:1fr 1fr;gap:22px}}
+@media(max-width:700px){#sec-methodology table.t,#sec-corridors table.t{font-size:13.5px}#sec-methodology table.t td,#sec-methodology table.t th,#sec-corridors table.t td,#sec-corridors table.t th{padding:9px 8px}}
+#sec-methodology .sc-t td:first-child{font-weight:600}
+#tab-glw{--acc:#2d7a5a}#tab-wj{--acc:#2f5fae}#tab-nc55{--acc:#c8892a}
+#sec-corridors .cr-tabs .ntb.c1.active{border-bottom-color:#2d7a5a}#sec-corridors .cr-tabs .ntb.c2.active{border-bottom-color:#2f5fae}#sec-corridors .cr-tabs .ntb.c3.active{border-bottom-color:#c8892a}
+#sec-corridors .cr-nums>div{border-top:3px solid var(--acc);padding-top:12px}
+#sec-corridors .cr-nums b{color:var(--acc)}
+#sec-corridors .tab h4{border-left:3px solid var(--acc);padding-left:12px;margin-left:-15px}
+#sec-corridors .cr-opts b{color:var(--navy)}
+#sec-corridors .cr-opts li::marker{color:var(--acc);font-weight:700}
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="wm.css">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg"><meta property="og:type" content="website"><meta property="og:site_name" content="Wake Mapped"><meta property="og:title" content="Research: evidence, how a score is made, methodology and corridor reports | Wake Mapped"><meta property="og:description" content="How the Wake Mapped crash-risk model was tested on crashes it had not seen, how it compares to simple rules, and where it falls short."><meta property="og:image" content="https://wakemapped.vercel.app/img/og.png"><meta property="og:image:alt" content="Wake Mapped logo, a W shaped like a road with a gold center line"><meta name="twitter:card" content="summary_large_image">
+<style id="polish2">
+@media (max-width:720px){
+ .rs-bar .in{flex-wrap:nowrap;overflow-x:auto;padding:0 14px;gap:0;scrollbar-width:none}
+ .rs-bar .in::-webkit-scrollbar{display:none}
+ .rs-bar a{white-space:nowrap;font-size:14px;padding:11px 10px;flex:0 0 auto}
+ .rs-sec table th,.rs-sec table td{padding:7px 8px!important;font-size:13px!important}
+ table.stack thead,table.stack tr:first-child:has(th){display:none}
+ table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:auto!important;text-align:left!important}
+ table.stack tr{padding:12px 4px;border-bottom:1px solid var(--border)}
+ table.stack td{border:0!important;padding:2px 8px!important}
+ table.stack td:first-child{font-weight:700;font-size:15px!important}
+ table.stack td[data-l]:not(:first-child)::before{content:attr(data-l) ": ";font-weight:600;color:var(--muted)}
+}
+</style>
+<script>document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('.rs-sec table').forEach(function(t){var h=[].map.call(t.querySelectorAll('tr:first-child th'),function(x){return x.textContent.trim()});if(h.indexOf('Why it could matter')<0)return;t.classList.add('stack');t.querySelectorAll('tr').forEach(function(r){[].forEach.call(r.querySelectorAll('td'),function(d,i){d.setAttribute('data-l',h[i])})})})});</script>
+</head><body><a class="skip" href="#main">Skip to content</a>
+<header class="wm-nav"><div class="in"><a class="wm-brand" href="index.html"><svg class="wm-mark" viewBox="-20 -40 1072 825" aria-hidden="true"><g transform="translate(0,745) scale(1,-1)"><path d="M206 0 11 745H179L326 121H281L436 745H596L751 121H706L853 745H1021L826 0H646L490 600H542L386 0Z" fill="#e0b66e"/><clipPath id="w"><path d="M206 0 11 745H179L326 121H281L436 745H596L751 121H706L853 745H1021L826 0H646L490 600H542L386 0Z"/></clipPath><polyline clip-path="url(#w)" points="95,760 296,30 516,720 736,30 937,760" fill="none" stroke="#14214f" stroke-width="40" stroke-dasharray="130 80"/></g></svg><span>Wake Mapped</span></a><button class="wm-menu" type="button" aria-label="Menu" onclick="this.closest('.wm-nav').classList.toggle('open')">Menu</button><nav class="wm-links" aria-label="Main"><a href="index.html">Home</a><a href="risk-model.html">Safety map</a><a href="moving.html">Moving to Wake</a><a href="whats-being-built.html">Development</a><a href="research.html" class="on" aria-current="page">Research</a><a href="about.html">About</a></nav></div></header><div id="main" tabindex="-1"></div>
+
+<div class="rs-head"><h1>Research</h1><p>How the Wake Mapped model was tested, how every number is built and sourced, and the corridor reports behind the Apex planning work. Each section stands on its own.</p></div>
+<div class="rs-bar"><div class="in"><a href="#evidence" data-s="evidence">Evidence</a><a href="#scores" data-s="scores">How a score is made</a><a href="#methodology" data-s="methodology">Methodology and sources</a><a href="#corridors" data-s="corridors">Corridor reports</a></div></div>
+<section class="rs-sec" id="evidence"><div id="sec-evidence"><div class="ev">
+<h1>How the model was tested</h1>
+<p class="lead">Every number here comes from a test on crashes the model was not built from. Where a simple rule does as well as the model, this page says so.</p>
+
+<h2>Forecasting test: train through 2022, check against 2023 to 2025</h2>
+<p>The model was built using crashes up to the end of 2022, then scored every street. I then checked how well those scores ranked the 976 street segments that had a new pedestrian or bike crash in 2023 to 2025. The score (AUC) is the chance that a street with a new crash was ranked higher than one without. 0.5 is a coin flip and 1.0 is perfect.</p>
+<table class="t"><thead><tr><th>Method</th><th class="n">AUC</th><th class="n">95% interval</th><th class="n">Crashes in top 10%</th><th class="n">AUC, streets with no prior crash</th></tr></thead><tbody>
+<tr class="hl"><td>Random forest, road features only</td><td class="n">0.813</td><td class="n">0.801 to 0.828</td><td class="n">49%</td><td class="n">0.773</td></tr><tr><td>Logistic regression, road features only</td><td class="n">0.782</td><td class="n">0.769 to 0.794</td><td class="n">40%</td><td class="n">0.746</td></tr><tr><td>Random forest plus crash history</td><td class="n">0.853</td><td class="n">0.840 to 0.865</td><td class="n">60%</td><td class="n">0.778</td></tr><tr><td>Baseline: crash rate of the road class</td><td class="n">0.621</td><td class="n">0.607 to 0.634</td><td class="n">22%</td><td class="n">0.602</td></tr><tr><td>Baseline: posted speed limit</td><td class="n">0.655</td><td class="n">0.640 to 0.672</td><td class="n">20%</td><td class="n">0.638</td></tr><tr><td>Baseline: past crashes on the same street segment</td><td class="n">0.704</td><td class="n">0.688 to 0.721</td><td class="n">47%</td><td class="n">n/a</td></tr><tr><td>Baseline: past crashes within 300 m</td><td class="n">0.796</td><td class="n">0.781 to 0.810</td><td class="n">53%</td><td class="n">0.696</td></tr></tbody></table>
+<p class="small">Road features are speed limit, road type, one-way, state road, length, intersections within 150 m, and street density within 300 m. No crash history and no location go into the main model. Speed limit, road class and past-crash counts give many streets the same score, so their top-10% figures are the average of 200 random tie-breaks.</p>
+
+<h2>What this does and does not show</h2>
+<ul>
+<li><b>It beats simple rules.</b> The model scores about 0.81, against 0.62 for road class and 0.66 for speed limit. The gaps are far outside the intervals.</li>
+<li><b>It roughly matches a hotspot map.</b> Counting past crashes within 300 m scores 0.80, about the same as the road-features model. The difference between them is not clearly above zero.</li>
+<li><b>Its advantage is where there is no history.</b> On streets with no previous crash of their own, the road-features model still scores 0.77, against 0.70 for the hotspot rule. This is the case the model is for.</li>
+<li><b>Using both is best.</b> Adding crash history to the model raises the score to 0.85 and puts 60% of new crashes in the riskiest 10% of streets.</li>
+</ul>
+
+<h2>Does it work in other towns?</h2>
+<p>To test this, the model was trained on every town except one, then used to rank the streets of the town it had not seen. This uses whether a street had any recorded crash.</p>
+<table class="t"><thead><tr><th>Held-out area</th><th class="n">Random forest AUC</th><th class="n">Road class alone</th></tr></thead><tbody><tr><td>Raleigh</td><td class="n">0.729</td><td class="n">0.539</td></tr><tr><td>Unincorporated Wake</td><td class="n">0.696</td><td class="n">0.643</td></tr><tr><td>Cary</td><td class="n">0.758</td><td class="n">0.529</td></tr><tr><td>Apex</td><td class="n">0.751</td><td class="n">0.578</td></tr><tr><td>Fuquay-Varina</td><td class="n">0.828</td><td class="n">0.667</td></tr><tr><td>Holly Springs</td><td class="n">0.755</td><td class="n">0.538</td></tr><tr><td>Garner</td><td class="n">0.807</td><td class="n">0.588</td></tr><tr><td>Knightdale</td><td class="n">0.792</td><td class="n">0.632</td></tr><tr><td>Morrisville</td><td class="n">0.791</td><td class="n">0.529</td></tr></tbody></table>
+<p class="small">Wake Forest and Rolesville are left out because they have too few recorded crashes to test.</p>
+<p>It transfers best in Fuquay-Varina and Garner and worst in unincorporated Wake County and Raleigh, where it is still above road class alone. It has not been tested outside Wake County.</p>
+
+<h2>Where it falls short</h2>
+<ul>
+<li>Scores are rankings, not probabilities. A high score means a street resembles streets where crashes have happened, not that a crash will happen.</li>
+<li>It does not know how many people actually walk or bike on a street. A street with few crashes may simply have few people on it.</li>
+<li>Crash records miss minor and unreported crashes.</li>
+<li>Each crash is matched to the nearest street within 40 m. About 99% match, but some may sit on a side street.</li>
+<li>The forecasting test splits streets randomly into folds. The road features carry no location or label information, but a stricter test would hold out whole areas, which the town-by-town test above does.</li>
+<li>It is a student project and has not been reviewed by an engineering or planning agency.</li>
+</ul>
+
+<!-- Who has seen this: unhide this block only when each line is true.
+<section hidden id="adoption"><h2>Who has seen it</h2><p>List staff who have replied or used the tool, with dates, and any press, with links.</p></section> -->
+
+<h2>Check it yourself</h2>
+<p>The <a href="research.html#scores">How a street gets its score</a> section walks one street from the raw files to its number and has the data to download. The <a href="research.html#methodology">Methodology and sources</a> section lists the data sources and how each tool was built. The crash records are public NCDOT data, so any street&rsquo;s history can be checked against the source.</p>
+<p class="small">Results from a county-wide evaluation run on Nov 22, 2026, using NCDOT pedestrian and bicycle crash records for 2007 to 2025 and Wake County street data.</p>
+</div></div></section>
+<section class="rs-sec" id="scores"><div id="sec-scores"><div class="ev">
+<h1>How a street gets its score</h1>
+<p class="lead">Every street on the safety map has a number from 0 to 100. This page follows one real street segment from the raw files to its number, so each step can be checked. The files are at the bottom.</p>
+
+<h2>From two public files to one number</h2>
+<p>Wake County publishes its street centerlines, and NCDOT publishes every reported crash that involved someone walking or biking. I used 74,148 street segments and 6,521 crashes from 2007 to 2025. Each crash goes to the nearest street segment within 40 m, which places 6,456 of them. Every segment then gets seven facts about the road itself. A random forest learns which combinations of those facts show up on segments that had a crash, and each segment is scored by a forest that never saw that segment&rsquo;s own answer. The scores are ranked, and the rank becomes the percentile on the map.</p>
+<div class="sc-flow" role="group" aria-label="Data map from the raw files to the score on the map">
+<div class="sc-col"><h3>What I start with</h3><ul>
+<li>Wake County street centerlines, 74,148 segments, pulled Nov 22, 2026</li>
+<li>NCDOT pedestrian and bicycle crashes in Wake County, 6,521 records, 2007 to 2025</li>
+<li>Wake County intersection points, about 36,000</li></ul></div>
+<div class="sc-arrow" aria-hidden="true"></div>
+<div class="sc-col"><h3>What I work out</h3><ul>
+<li>Each crash joined to its nearest street within 40 m</li>
+<li>Seven facts per segment: speed limit, road class, one-way, state road, length, intersections within 150 m, street density within 300 m</li></ul></div>
+<div class="sc-arrow" aria-hidden="true"></div>
+<div class="sc-col"><h3>The model</h3><ul>
+<li>Random forest with 5 folds</li>
+<li>Each segment is scored by a forest trained on the other four folds</li>
+<li>Crash history and location are never inputs</li></ul></div>
+<div class="sc-arrow" aria-hidden="true"></div>
+<div class="sc-col"><h3>What you see</h3><ul>
+<li>A percentile from 0 to 100 for every segment</li>
+<li>Line colors on the safety map</li>
+<li>The number in each street popup</li>
+<li>The &ldquo;safest walk&rdquo; in the route search</li></ul></div>
+</div>
+
+<h2>Why these seven facts</h2>
+<p>The county file has these seven for every street, which is the main reason they are the inputs. Traffic counts and walking counts would be better inputs, and the county does not have them for most streets. The overall approach follows the Federal Highway Administration&rsquo;s <i>Systemic Safety Project Selection Tool</i> (FHWA-SA-13-019, 2013) and <i>NCHRP Research Report 893: Systemic Pedestrian Safety Analysis</i> (2018). Both describe ranking roads by features they share with crash sites when crash counts alone are too thin. Neither prescribes these seven, so the table says how well supported each one is.</p>
+<table class="t sc-t"><thead><tr><th>Fact</th><th>Where it comes from</th><th>Why it could matter</th><th>Support</th><th class="n">Weight</th></tr></thead><tbody>
+<tr><td>Posted speed limit</td><td>County file, SPEED</td><td>Impact speed decides how badly a person is hurt. In Tefft&rsquo;s AAA Foundation study (2011), the average risk of death for a pedestrian reaches 10% at 23 mph and 50% at 42 mph. The posted limit stands in for the speed of the traffic.</td><td>Strong for speed and injury. Posted limit as a stand-in is my assumption.</td><td class="n">26%</td></tr>
+<tr><td>Road class</td><td>County file, CLASSNAME, 12 classes</td><td>Class stands in for traffic volume and design speed, which the county has no counts for. Ewing and Dumbaugh&rsquo;s 2009 review describes volume and speed as the main routes by which road design affects crashes. Smart Growth America&rsquo;s <i>Dangerous by Design 2022</i> says streets built for vehicle speed are where people walking pay the price.</td><td>Common finding. Class as a stand-in is my assumption.</td><td class="n">27%</td></tr>
+<tr><td>Segment length</td><td>County file, length, capped at 1,000 m</td><td>A longer segment is more road for a crash to land on. The Highway Safety Manual&rsquo;s crash prediction models for road segments take length as an input next to traffic volume.</td><td>Established as exposure.</td><td class="n">20%</td></tr>
+<tr><td>Intersections within 150 m</td><td>Count of county intersection points near the segment midpoint</td><td>Walking and turning paths cross at intersections. The research points both ways. Marshall and Garrick (2011) found that street networks with more intersections per area had fewer crashes at every severity in 24 California cities, for all road users. I let the forest find the direction in Wake&rsquo;s own data.</td><td>Mixed.</td><td class="n">4%</td></tr>
+<tr><td>Street density within 300 m</td><td>Count of street segments near the midpoint</td><td>A rough sign of how built up and connected the area is. I did not find a study that uses this exact measure.</td><td>My assumption.</td><td class="n">9%</td></tr>
+<tr><td>One-way</td><td>County file, ONE_WAY</td><td>The evidence is mixed. NCDOT&rsquo;s own guidelines for converting one-way streets to two-way say the safety effect is not obvious.</td><td>Mixed.</td><td class="n">6%</td></tr>
+<tr><td>State road</td><td>County file, STATEROAD above 0</td><td>State-maintained roads tend to be the bigger, faster ones, which overlaps with road class. I did not find a study of this exact flag.</td><td>My assumption.</td><td class="n">7%</td></tr>
+</tbody></table>
+<p class="small">Weight is the share of the forest&rsquo;s splits that use each fact, from a fit on all 74,148 segments. It shows how much the forest leans on a fact, and says nothing about what causes crashes.</p>
+
+<h2>One segment, start to finish</h2>
+<p>I picked W Williams St at S Salem St in downtown Apex, since Williams Street is the street I wrote about on the home page. This segment is 119 m long. In the county file it is objectid 145327557 and street_id 26837.</p>
+<table class="t"><thead><tr><th>Step 1. The seven inputs</th><th>Value</th><th>Where it sits among all 74,148 segments</th></tr></thead><tbody>
+<tr><td>Posted speed limit</td><td class="n">35 mph</td><td>Higher than 63% of Wake segments</td></tr>
+<tr><td>Road class</td><td class="n">NCHWY</td><td>1.7% of segments share this class</td></tr>
+<tr><td>State road</td><td class="n">yes</td><td>29.5% of segments are state roads</td></tr>
+<tr><td>One-way</td><td class="n">no</td><td>9.3% of segments are one-way</td></tr>
+<tr><td>Length</td><td class="n">119 m</td><td>Longer than 52% of segments (the median is 115 m)</td></tr>
+<tr><td>Intersections within 150 m</td><td class="n">5</td><td>More than 74% of segments</td></tr>
+<tr><td>Street density within 300 m</td><td class="n">31</td><td>More than 83% of segments</td></tr>
+</tbody></table>
+<p><b>Step 2. The forest&rsquo;s answer.</b> Given those seven inputs, the forest returns 0.71 for this segment. That number means little by itself, because the forests are trained with balanced class weights and the average segment gets about 0.39. It only matters next to the other segments. At 0.71 this one ranks 6,119 of 74,148, above 92% of them, so the map shows 92.</p>
+<div class="sc-tile"><div class="sc-big">92</div><div><b>W Williams St at S Salem St</b><br>Road-design percentile, rank 6,119 of 74,148. No crash is attached to this segment, so the number comes entirely from the road facts.</div></div>
+<p><b>Step 3. What moves it.</b> The table changes one input at a time and asks the same forest, the one that never saw this segment, to score it again.</p>
+<table class="t"><thead><tr><th>Change</th><th class="n">Percentile</th><th class="n">Rank</th></tr></thead><tbody>
+<tr class="hl"><td>As published</td><td class="n">92</td><td class="n">6,119</td></tr><tr><td>Speed limit 25 mph instead of 35</td><td class="n">86</td><td class="n">10,201</td></tr><tr><td>Speed limit 45 mph instead of 35</td><td class="n">92</td><td class="n">5,579</td></tr><tr><td>Not a state road</td><td class="n">86</td><td class="n">10,502</td></tr><tr><td>Road class CITY instead of NCHWY</td><td class="n">95</td><td class="n">3,532</td></tr><tr><td>No intersections within 150 m (5 now)</td><td class="n">89</td><td class="n">7,820</td></tr><tr><td>Segment 400 m long instead of 119 m</td><td class="n">95</td><td class="n">4,059</td></tr></tbody></table>
+<p class="small">A forest is not a formula, so the changes do not add up. They show how the model behaves and say nothing about what would happen if the road were rebuilt. Raising the limit from 35 to 45 mph moves the rank from 6,119 to 5,579 and leaves the percentile at 92.</p>
+<p><b>Step 4. What the crash record says here.</b> None of the 6,521 crashes is attached to this segment, so its label was &ldquo;no crash.&rdquo; Three crashes sit within 45 m of it, from 2011 to 2022: two with suspected minor injuries and one with no injury. The matching step attached each to its nearest segment, and those went to S Salem St, First St and a segment with no name. The safety map&rsquo;s past-crashes view shows all three, which is why the map has both views.</p>
+<p>To check this yourself, find objectid 145327557 in <a href="data/wake-segment-scores.csv">wake-segment-scores.csv</a>, or run <a href="data/reproduce_wake_scores.py">reproduce_wake_scores.py</a> on the raw files. On December 14, 2026 Claude rebuilt all 74,148 scores that way at my request and the percentile matched for every segment.</p>
+
+<h2>Does the ranking match what happened?</h2>
+<p>This table sorts every segment by its published score and counts how many had at least one recorded crash between 2007 and 2025. Each segment was scored by a forest that had not seen its own answer.</p>
+<table class="t"><thead><tr><th>Score</th><th class="n">Segments</th><th class="n">With a crash</th><th class="n">Share</th></tr></thead><tbody><tr><td>Percentile 99 to 100</td><td class="n">1,113</td><td class="n">401</td><td class="n">36.0%</td></tr><tr><td>95 to 98</td><td class="n">2,966</td><td class="n">721</td><td class="n">24.3%</td></tr><tr><td>90 to 94</td><td class="n">3,707</td><td class="n">621</td><td class="n">16.8%</td></tr><tr><td>75 to 89</td><td class="n">11,122</td><td class="n">1,001</td><td class="n">9.0%</td></tr><tr><td>0 to 74</td><td class="n">55,240</td><td class="n">1,401</td><td class="n">2.5%</td></tr></tbody></table>
+<p>The forecast test asks a harder question. Labels run through 2022, and the table shows what share of the 976 segments with a new crash in 2023 to 2025 each method put in its highest-ranked 1%, 5%, 10% and 20% of streets.</p>
+<table class="t sc-cap"><thead><tr><th>Method</th><th class="n">Top 1%</th><th class="n">Top 5%</th><th class="n">Top 10%</th><th class="n">Top 20%</th></tr></thead><tbody><tr><td>Past crashes within 300 m</td><td class="n bar" style="--w:19.2%">15%</td><td class="n bar" style="--w:51.7%">41%</td><td class="n bar" style="--w:66.5%">53%</td><td class="n bar" style="--w:84.1%">67%</td></tr><tr class="hl"><td>Random forest, road features only</td><td class="n bar" style="--w:13.5%">11%</td><td class="n bar" style="--w:40.9%">33%</td><td class="n bar" style="--w:61.4%">49%</td><td class="n bar" style="--w:82.9%">66%</td></tr><tr><td>Random forest plus crash history</td><td class="n bar" style="--w:26.0%">21%</td><td class="n bar" style="--w:56.6%">45%</td><td class="n bar" style="--w:75.6%">60%</td><td class="n bar" style="--w:94.6%">76%</td></tr><tr><td>Crash rate of the road class</td><td class="n bar" style="--w:6.6%">5.3%</td><td class="n bar" style="--w:20.8%">17%</td><td class="n bar" style="--w:27.0%">22%</td><td class="n bar" style="--w:40.2%">32%</td></tr><tr><td>Posted speed limit</td><td class="n bar" style="--w:2.2%">1.8%</td><td class="n bar" style="--w:11.8%">9.4%</td><td class="n bar" style="--w:25.5%">20%</td><td class="n bar" style="--w:50.9%">41%</td></tr></tbody></table>
+<p class="small">Speed limit and road class give many streets the same score. Where the cutoff falls inside a tie, the figure is the average of 200 random tie-breaks.</p>
+<p>The hotspot count catches more new crashes than the road-facts forest at every cutoff. What the forest adds is a ranking for streets with no crash history of their own, where its AUC is 0.77 against 0.70 for the hotspot rule. The <a href="#evidence">How the model was tested</a> section has the full test.</p>
+
+<h2>One miss, shown on purpose</h2>
+<div class="sc-miss">
+<p>In 2025 a pedestrian was killed on a local street in unincorporated Wake County while walking along the road with traffic, in daylight, away from an intersection (NCDOT crash 108341946). The model ranks that segment 69,665 of 74,148, at percentile 6. The segment has a 35 mph limit, is 112 m long, has 2 intersections within 150 m, and has no street name in the county file.</p>
+<p>The model has no sidewalk data, no shoulder data, no traffic counts and no walking counts, so it cannot see most of what would have set this street apart. The crash record does not say whether the road had a sidewalk. That makes it a gap in the model&rsquo;s inputs and nothing more can be said without a site visit.</p>
+<p>It is not the only one. Of the 1,132 matched crashes in 2023 to 2025, 40 (3.5%) fell on segments in the bottom quarter of the ranking, and 11% fell on segments in the bottom half.</p>
+</div>
+
+<h2>Comparison with CAMPO's High-Injury Network</h2>
+<p>CAMPO's Blueprint for Safety program, delivered by VHB in May 2026, published a High-Injury Network for people walking and biking. The layer has 311 corridors, and 292 of them reach Wake County. It ranks streets by the severity of past crashes, so it answers a different question from mine. My scores use road features only, with no crash history going in. If the two agree, that is some evidence the road features carry real signal.</p>
+<p>I matched my segment midpoints to the corridors with a 30 m buffer. 3,821 of my segments, about 364 miles, fall on a corridor. The table compares where those segments rank in my model.</p>
+<table class="t"><thead><tr><th>Segments</th><th class="n">Count</th><th class="n">Median percentile</th><th class="n">In my top 10%</th><th class="n">In my top 1%</th></tr></thead><tbody>
+<tr><td>On a CAMPO corridor</td><td class="n">3,821</td><td class="n">86</td><td class="n">40%</td><td class="n">9%</td></tr>
+<tr><td>All segments</td><td class="n">74,148</td><td class="n">50</td><td class="n">11%</td><td class="n">2%</td></tr>
+<tr><td>On a CAMPO corridor, state roads only</td><td class="n">2,099</td><td class="n">92</td><td class="n">55%</td><td class="n">16%</td></tr>
+<tr><td>All state-road segments</td><td class="n">21,839</td><td class="n">74</td><td class="n">25%</td><td class="n">5%</td></tr>
+</tbody></table>
+<p class="small">The state-road rows are the fairer test, because state roads score high in my model on their own. Even there, segments on a corridor are about twice as likely to land in my top 10%.</p>
+<p>Going the other way, of my 1,113 state-road segments at percentile 99 or above, 326 (29%) sit on a CAMPO corridor. Only 10% of all state-road segments do. So most of my highest-ranked streets are not on the Network. Of the 787 that are not, 578 have no matched crash at all, and 209 have one or more. Those are the streets I would look at first, since my model flags them on road features alone.</p>
+<p>By corridor, 119 of the 292 have a median percentile of 90 or higher in my model. Those 119 hold 55% of the Network's total crash weight (its EPDO score). Another 100 corridors fall between 75 and 90 and hold 33%. At the low end, 23 corridors sit below the median and hold 3%. Most of those are residential streets, such as Edgemont Rd, Hilburn Dr and Castalia Dr, where the Network's line may be picking up crashes on a nearby cross street.</p>
+<p>Limits on this comparison:</p>
+<ul>
+<li>The Network is built from crash history and mine is built from road features, so a street can rank high in one and low in the other without either being wrong.</li>
+<li>I matched midpoints to a simplified version of the corridor geometry, so some segments that cross a corridor are counted as on it.</li>
+<li>CAMPO describes its app as a work in progress, and I used the layer version dated May 2026.</li>
+<li>CAMPO has not reviewed this comparison.</li>
+</ul>
+<p>The code is in <a href="data/compare_to_hin.py">compare_to_hin.py</a>. The corridor layer is public: <a href="https://camponc.maps.arcgis.com/home/item.html?id=6df8414bb8e64b64bea2595ec4ec5879">CAMPO Safety Analysis Layers</a>.</p>
+
+<h2>Methods I considered</h2>
+<p>The table lists the methods I looked at and why each one is in or out.</p>
+<table class="t sc-t"><thead><tr><th>Method</th><th>What it does</th><th>Why I did or did not use it</th></tr></thead><tbody>
+<tr><td>Hotspot counts</td><td>Counts past crashes by location</td><td>The simplest method and the one most agencies start with. It cannot rank a street that has had no crash yet, so I use it as the main comparison.</td></tr>
+<tr><td>Safety performance functions (Highway Safety Manual)</td><td>Negative binomial regression of crash counts on traffic volume, segment length and other facts</td><td>Needs traffic and walking counts for every segment, which Wake County does not have for most streets. Worth trying on corridors that do have counts.</td></tr>
+<tr><td>Logistic regression</td><td>Fits a straight-line relationship between the facts and whether a segment had a crash</td><td>Tested on the same data. It scored 0.782 against 0.813 for the forest in the forecast test.</td></tr>
+<tr><td>Random forest</td><td>Averages hundreds of decision trees and picks up combinations of facts</td><td>Used. It scored best of the road-facts-only models.</td></tr>
+<tr><td>Gradient boosting</td><td>Builds trees one after another, each correcting the last</td><td>Compared on the earlier Apex-only version, and I kept the forest.</td></tr>
+</tbody></table>
+
+<h2>How I built this</h2>
+<p>Claude, Anthropic&rsquo;s AI assistant, wrote most of the code. I chose the data, then built and checked the model. I also decided what to publish, including the results where the model loses to a simple hotspot count, and took out claims I could not back up.</p>
+<p>The work went in this order. I started with Apex only, then added Cary, Holly Springs and Morrisville, and on November 22, 2026 rebuilt the model on all of Wake County. The same day I tested it against simple rules and against crashes from years it had not seen. This page was written in December 2026 after feedback from CAMPO staff.</p>
+
+<h2>Downloads</h2>
+<ul class="sc-dl">
+<li><a href="data/wake-segment-scores.csv">wake-segment-scores.csv</a> (6 MB). All 74,148 segments with the seven road facts, the percentile, the rank and the number of crashes attached.</li>
+<li><a href="data/wake-segment-scores-dictionary.csv">wake-segment-scores-dictionary.csv</a>. What every column means and where it comes from.</li>
+<li><a href="data/wake-mapped-metrics.json">wake-mapped-metrics.json</a>. Model settings, test results and the town-by-town table.</li>
+<li><a href="data/reproduce_wake_scores.py">reproduce_wake_scores.py</a>. Rebuilds the scores from the raw files, with plain-language comments.</li>
+<li><a href="data/evaluate_wake_model.py">evaluate_wake_model.py</a> and <a href="data/evaluation-results.md">evaluation-results.md</a>. The test code and its output from November 22.</li>
+<li><a href="data/compare_to_hin.py">compare_to_hin.py</a>. Compares my scores with the CAMPO High-Injury Network corridors. It needs the corridor layer saved as GeoJSON.</li>
+</ul>
+<p class="small">To join the scores to Wake County&rsquo;s centerlines, use street_id. The objectid can change when the county republishes its layer.</p>
+
+<h2>What this page does not cover</h2>
+<p>I compared the scores with CAMPO&rsquo;s High-Injury Network in the <a href="#evidence">How the model was tested</a> section. No engineering or planning agency has reviewed the model. The <a href="#evidence">How the model was tested</a> section lists the other limits, including that the scores are rankings and not probabilities.</p>
+</div></div></section>
+<section class="rs-sec" id="methodology"><div id="sec-methodology"><div class="ev">
+<h1>Methodology and sources</h1>
+<p class="lead">How each part of the site was built, what data it uses, and where the evidence runs out.</p>
+<h2>What this is</h2>
+<p>Wake Mapped is a student project. I am a junior at Green Level High School in Apex, and I built it to make public data about Wake County streets, new development and neighborhoods easier to use. No town, county or agency has reviewed it. When something is my own analysis and not a figure from a plan or a record, the page says so.</p>
+<h2>The five parts</h2>
+<h3>Safety map</h3>
+<p>Each of the 74,148 street segments in the county file gets two views. The first is crash history: where NCDOT recorded a pedestrian or bicycle crash from 2007 to 2025 (6,521 crashes). The second is a model score from 0 to 100 that ranks every street by road design alone: speed limit, road class, one-way, state road, length, intersections nearby and street density. The model never sees crash history or who lives nearby. The Evidence tab shows how it did on crashes it had not seen, including where a plain hotspot count beats it, and &ldquo;How a score is made&rdquo; follows one street from raw files to its number.</p>
+<h3>Address lookup</h3>
+<p>Any Wake County address or dropped pin gets a score from 0 to 100 across 12 categories that you can weight yourself: street safety, school quality, quiet surroundings, residential feel, parks, trails, supermarkets, international and specialty food, shopping, healthcare, new development and low construction disruption. The categories and weights are my choices, and I have not checked them against how residents rate where they live. Street safety comes from the safety map. Construction disruption comes from the public development feeds of the towns that publish one, and the category is left out where a town has none.</p>
+<h3>Community finder</h3>
+<p>The finder ranks Wake County&rsquo;s 5,533 mapped communities by what you say matters to you. Each card also shows the assigned schools from the WCPSS attendance zones, whether the community is in or near a FEMA high-risk flood zone, and the HOA where I could confirm it. That is 40 communities so far, mostly from the Town of Apex neighborhood registry. For the rest, the card looks for an association name in county parcel records and shows it when it finds one. It cannot show dues or rules.</p>
+<h3>Development map</h3>
+<p>This map pulls from the public development feeds of Raleigh, Cary, Apex, Morrisville, Holly Springs, Fuquay-Varina, Garner, Wake Forest and Wake County (unincorporated areas) every time the page loads. Each project is sorted into residential, commercial, parks and recreation or other, and into under construction, approved or in review, using each town&rsquo;s own status wording.</p>
+<h3>Corridor reports</h3>
+<p>Three briefs on western Apex: Green Level West, Wimberly Road and Jenks Road, and NC-55. They come from Town of Apex development reports, Planning Board and Council records, NCDOT project schedules and CAMPO planning documents. I did no field survey or traffic count for any of them. Where I could not confirm something, the brief says so.</p>
+<h2>Limits</h2>
+<h3>Rankings, not predictions</h3>
+<p>The safety score ranks streets. It is not the chance of a crash on any one street, and it cannot say when a crash will happen.</p>
+<h3>What the crash data leaves out</h3>
+<p>NCDOT records reported crashes only, so minor ones are undercounted. I have no counts of how many people walk or bike on a street, and the model has no sidewalk data, so a quiet street and a busy one with the same design look the same to it.</p>
+<h3>Where coverage stops</h3>
+<p>The development map has no public feed for Knightdale, Wendell, Zebulon or Rolesville. Raleigh does not publish a construction-started status, so its approved plans show as Approved. Traffic counts were not available for every corridor segment in the briefs, and where a figure is missing the brief says so.</p>
+<h3>Who has checked it</h3>
+<p>No agency has reviewed or endorsed this site. Where a figure comes from a town, NCDOT or another agency, it is cited by name. Everything else is my own analysis and should be weighed that way.</p>
+<h2>Data sources</h2>
+<div class="tw"><table class="t sc-t"><thead><tr><th>Source</th><th>Used for</th><th>Type</th></tr></thead><tbody><tr><td>Wake County GIS: street centerlines, parcels, address points</td><td>The 74,148 street segments, parcel matching, corridor mapping</td><td>Open data</td></tr><tr><td>NCDOT crash records, pedestrian and bicycle, 2007 to 2025</td><td>Crash history view and the model</td><td>Official</td></tr><tr><td>NCDOT projects and STIP schedules</td><td>Corridor briefs</td><td>Official</td></tr><tr><td>CAMPO Destination 2055 Metropolitan Transportation Plan</td><td>Planned-improvements layer and corridor context</td><td>Official</td></tr><tr><td>Town of Apex: Development Report and ArcGIS feeds, Unified Development Ordinance, Planning Board and Council records, greenway and capital plans, neighborhood registry</td><td>Development feed, corridor briefs, 342 registered neighborhoods, HOA facts</td><td>Official</td></tr><tr><td>Public development feeds of Raleigh, Cary, Morrisville, Holly Springs, Fuquay-Varina, Garner, Wake Forest and Wake County</td><td>Development map</td><td>Official</td></tr><tr><td>NC DPI 2025-26 school results; WCPSS attendance zones; NCES enrollment data</td><td>School scores, assigned schools, school capacity in the Green Level West brief</td><td>Official</td></tr><tr><td>FEMA National Flood Hazard Layer</td><td>Flood zone on community cards and address results</td><td>Official</td></tr><tr><td>US Census Bureau, American Community Survey</td><td>Population figures in the corridor briefs</td><td>Official</td></tr><tr><td>Town of Cary, 2019 Transportation Bond</td><td>Comparison with the Cary side of Green Level Church Road</td><td>Official</td></tr><tr><td>USDA SNAP retailer list</td><td>Locating supermarkets and grocers</td><td>Official</td></tr><tr><td>OpenStreetMap</td><td>Drive times</td><td>Open data</td></tr><tr><td>NewHomeSource, Livabl</td><td>Unit counts where Town records were incomplete</td><td>Secondary</td></tr><tr><td>WRAL, ABC11, CBS17, IndyWeek, REBusinessOnline</td><td>Dates and process details only, never as the main evidence</td><td>Secondary</td></tr></tbody></table></div>
+</div></div></section>
+<section class="rs-sec" id="corridors"><div id="sec-corridors"><div class="ev">
+<h1>Corridor reports</h1>
+<p class="lead">Three planning briefs on western Apex, built from public records. Each one says what I found, where it came from, and what I could not confirm.</p>
+<div class="cr-tabs local-tabs"><button class="ntb c1 active" onclick="showTab('glw',this)">Green Level West</button><button class="ntb c2" onclick="showTab('wj',this)">Wimberly and Jenks</button><button class="ntb c3" onclick="showTab('nc55',this)">NC-55</button></div>
+<div id="tab-glw" class="tab active">
+<h2>Green Level West</h2>
+<p class="lead">Green Level Church Road (SR-1307) in southwestern Apex: four residential approvals on a two-lane road, with no funded widening for the Apex section.</p>
+<p class="by">By Kiaan Rana, June 2026. Desk research from public records. I did no field survey or traffic count.</p>
+<div class="cr-nums"><div><b>322+</b><span>units approved: Greenmoor 252 and Reams Grove 70, with more pending</span></div><div><b>2 lanes</b><span>no funded widening for the Apex section</span></div><div><b>95%</b><span>of design capacity used by Green Level High, five years after it opened</span></div><div><b>0 mi</b><span>of greenway linking corridor neighborhoods to the Apex network</span></div></div>
+<h4>What is happening</h4>
+<p>Green Level Church Road runs through southwestern Apex, from Roberts Road south to the Cary line. At least four residential projects have been approved along it: Greenmoor (252 units), Reams Grove (70 units), Crestmore, and the Green Level Towns PUD, approved in February 2025. None of them was reviewed alongside the others. As far as I can tell from the public record, no one has assessed their combined effect on the road, the schools or recreation.</p>
+<p>At the January 2025 Planning Board hearing for Green Level Towns, the applicant&rsquo;s attorney described the approach on the record: each developer builds its own piece over time and the streets eventually connect, while the alternative is for the Town to build the whole road at once, which he called a separate policy discussion.</p>
+<p>The road also crosses a jurisdiction line. Cary&rsquo;s 2019 Transportation Bond includes widening Green Level Church Road to four lanes from McCrimmon Parkway to Kit Creek Road, expected 2025 to 2029. The Apex section, where all the projects above sit, is not in that program and has no equivalent.</p>
+<h4>Widening happens one developer at a time</h4>
+<p>Each developer widens its own frontage as a condition of approval. No NCDOT project is programmed for the Apex section in the current State Transportation Improvement Program. The result is a road improved in pieces, with no guaranteed finish date.</p>
+<p class="cr-src">Source: Town of Apex NCDOT Projects page (Jan 2026); Planning Board minutes, 1/13/2025; Cary Transportation Bond (carybonds.org)</p>
+<h4>At least 322 homes are approved, and the real number is probably higher</h4>
+<p>Greenmoor (252 units) has sold out all phases. Reams Grove (70 units) was under construction as of May 2021. The Green Level Towns PUD covers 6.035 acres and its unit count is not yet published. Crestmore is already built and I do not have its unit count. An 89-acre parcel of remaining Greenmoor land carries planned zoning, which suggests more phases. I estimate 400 to 500 or more homes corridor-wide, but that is my estimate and not a record.</p>
+<p class="cr-src">Source: Apex Development Report, Apr 2026; NewHomeSource; Livabl; Planning Board minutes, 1/13/2025</p>
+<h4>The high school is nearly full</h4>
+<p>Green Level High School opened in 2019 with a design capacity of 2,262 students. By 2023 to 2024 it had 2,149, which is 95%. Hortons Creek Elementary, in the same feeder zone, was put on the WCPSS enrollment cap list in 2021. If each new home brought 0.5 to 0.7 students, which is my assumption and not a WCPSS figure, 322 homes would add roughly 161 to 225 students.</p>
+<p class="cr-src">Source: NCES enrollment data; WCPSS cap list, 2021</p>
+<h4>No neighborhood connects to a greenway</h4>
+<p>Apex has about 13 miles of greenway for 85,389 residents, or 0.15 miles per 1,000 people. Cary has more than 100 miles for 184,930 residents, or 0.54 per 1,000, which is 3.6 times as much per person. The nearest Apex system, Beaver Creek Greenway, does not reach this corridor, and I estimate the gap to the nearest trailhead at 1.5 to 2.5 miles. I could not confirm greenway easements on the recorded plats of the existing subdivisions.</p>
+<p class="cr-src">Source: Town of Apex greenway data; Apex NCDOT Projects page; Wake County greenway plans</p>
+<h4>There are no everyday shops nearby</h4>
+<p>The Development Report&rsquo;s commercial project list shows no grocery, pharmacy or everyday retail approved, under construction or proposed within the study area, and aerial imagery shows none built. Residents drive to NC-55 or US-64 for daily needs.</p>
+<p class="cr-src">Source: Apex Development Report, Apr 2026; aerial imagery</p>
+<h4>Older subdivisions may have dead-end stub streets</h4>
+<p>At the January 2025 hearing, the Green Level Towns applicant committed to extending stub streets from Greenmoor and Crestmore. That suggests those neighborhoods were platted with stubs that never connected to the next parcel. I have not confirmed this with a GIS check.</p>
+<p class="cr-src">Source: Apex Planning Board minutes, 1/13/2025 (Case 24CZ15)</p>
+<h2>The approvals</h2>
+<div class="tw"><table class="t"><thead><tr><th>Project</th><th class=n>Units</th><th>When</th><th>Status</th><th>Notable condition</th></tr></thead><tbody><tr><td>Greenmoor (Pulte Homes)</td><td class=n>252</td><td>c. 2015 to 2020</td><td>All phases sold out</td><td>No greenway easement on record; amenities limited to a pool</td></tr><tr><td>Reams Grove</td><td class=n>70</td><td>2021</td><td>Under construction</td><td>Developer funded the Green Level Church Rd / Jenks Rd signal and turn lanes</td></tr><tr><td>Crestmore</td><td class=n>Not known</td><td>c. 2016 to 2018</td><td>Established</td><td>Unit count needs a Planning Department records request</td></tr><tr><td>Green Level Towns PUD (24CZ15)</td><td class=n>Not known</td><td>Feb 2025</td><td>Approved</td><td>Developer committed to widening its Green Level Church Rd frontage to a four-lane divided road</td></tr><tr><td>Remaining Greenmoor land</td><td class=n>Not known</td><td>Not scheduled</td><td>Undeveloped</td><td>89-acre parcel with a planned zoning designation</td></tr></tbody></table></div>
+<h2>Options staff could look at</h2>
+<p>These stay within the Town&rsquo;s existing authority. I have not costed most of them.</p>
+<ol class="cr-opts"><li><b>Attach greenway and walking conditions to the Green Level Towns final plat.</b> When I did this research in June 2026 the final plat had not been recorded, and I have not rechecked. Once it is recorded, the Town can no longer attach these conditions without buying land. Doing it at the final plat uses the Apex UDO and costs the Town nothing extra.</li><li><b>Check whether Green Level Church Road is on CAMPO&rsquo;s Destination 2055 project lists.</b> If it is on neither the financially constrained nor the illustrative list, a formal designation request is the first step toward state or federal funding.</li><li><b>Review the corridor&rsquo;s approvals together before the next major rezoning.</b> Four approvals were each processed alone. A combined look at road capacity, school enrollment and recreation access would show what they add up to.</li><li><b>Propose a Beaver Creek Greenway extension toward Green Level Church Road in the next Parks CIP cycle.</b> Wake County paid about 49% of a previous Beaver Creek extension, which is a co-funding precedent. I estimate 1.5 to 2.5 miles at $1.5 to $3 million per mile, a figure I have not tied to a Town estimate.</li><li><b>Work with NCDOT on an improvement program for the Apex section.</b> Cary&rsquo;s bond shows one way a town can fund a whole corridor at once. Widening in pieces gives an uneven cross-section with no guaranteed completion date.</li></ol>
+<h2>What I could not confirm</h2>
+<p>Traffic counts (AADT) for SR-1307. Unit counts for Crestmore and the Green Level Towns PUD. Feeder school capacity figures. A GIS check of the stub streets. Whether the Green Level Towns plat has been recorded since June.</p>
+<p>The pattern itself is well supported by what I did find: residential approvals on this road have outpaced the road, school and trail investment that goes with them.</p>
+</div>
+<div id="tab-wj" class="tab">
+<h2>Wimberly Road and Jenks Road</h2>
+<p class="lead">Far western Apex: more than a dozen separately approved projects, assembled one parcel at a time, with no corridor-wide plan for how they fit together.</p>
+<p class="by">By Kiaan Rana, June 2026. Desk research from public records. I did no field survey or traffic count.</p>
+<div class="cr-nums"><div><b>12+</b><span>rezoning cases since 2020, each approved separately with frontage on the corridor</span></div><div><b>1,300+</b><span>confirmed homes across the corridor (my first count was about 800, before I found two more projects)</span></div><div><b>0</b><span>Town-funded capital projects on Wimberly Road or Jenks Road</span></div><div><b>3 to 2</b><span>Council vote approving Altera Heights against a staff and Planning Board recommendation to deny</span></div></div>
+<h4>What is happening</h4>
+<p>Since 2020 the Wimberly Road and Jenks Road corridor has taken in more than a dozen separately approved residential, senior-living and commercial projects, about 1,300 or more homes. It differs from Green Level West in one way that matters: no part of it crosses into Cary. All of it is inside Apex&rsquo;s planning authority, so any gap in connectivity, sequencing or funding is one Apex can close itself.</p>
+<p>The problem here is coordination. The Town&rsquo;s usual tools (stub streets, cul-de-sac length limits, greenway conditions) have been applied where I could document them. But whether they add up to a connected network depends on when unrelated developers build. One contested rezoning, Altera Heights (24CZ11), was approved by Council over a staff and Planning Board recommendation to deny it, because it conflicted with the Future Land Use Map.</p>
+<p>The Town also has real assets here to build on: a documented stub-street practice, a pattern of trading cul-de-sacs for greenway links, the American Tobacco Trail, and a Wimberly Road Park that is in design in the capital plan. What they mostly need is sequencing and follow-through.</p>
+<p>Wimberly Road and Jenks Road are NCDOT-maintained roads near the Apex and Wake County line. Wimberly crosses White Oak Creek and passes the Cary-Apex Water Treatment Plant before meeting Jenks Road, which runs north to US 64 and south toward NC 540. The American Tobacco Trail crosses the corridor, with two trailheads on Wimberly. I found no small-area or corridor plan for the area. Every access, connectivity and greenway commitment I documented came from an individual rezoning condition. Nearby developments include Alderwood, The Park at Wimberly, Courtyards on Wimberly, Altera Heights, Castleberry Estates, Estates at White Oak, Jainix Green, Arden at Summit Pines, Calyx Senior Living of Apex, The Preserve at White Oak Creek and Sweetwater.</p>
+<h4>Each project was approved on its own</h4>
+<p>At least six rezoning cases with direct frontage have been approved since 2020: 19CZ22, 19CZ25, 22CZ02, 22CZ03, 22CZ04 and 24CZ11, along with additional administrative subdivisions. Each was reviewed and conditioned as a standalone application. I found no corridor-level cumulative review in the public record.</p>
+<p class="cr-src">Source: Apex Development Report (May 2026 and archived editions); Town Council and Planning Board agendas</p>
+<h4>The street network is being built in pieces</h4>
+<p>The approved PUD text for The Park at Wimberly (19CZ22) documents a minor collector street that stubs north for a future extension. It only connects if an adjoining parcel develops and builds its end. So the network is more connected on the Town&rsquo;s approved plans than it is on the ground.</p>
+<p class="cr-src">Source: 19CZ22 PUD conditions</p>
+<h4>Greenway links stand in for through-streets</h4>
+<p>The Planning Board record for The Park at Wimberly documents cul-de-sacs paired with proposed public greenway connections to the Preserve at White Oak Creek Greenway. Apex UDO Section 7.2.1 caps cul-de-sac length at 600 feet but does not ban them. I did not check parcel by parcel whether the other corridor projects follow the same pattern.</p>
+<p class="cr-src">Source: Planning Board record, The Park at Wimberly; Apex UDO Sec. 7.2.1</p>
+<h4>Developers pay for all the road work</h4>
+<p>The Town&rsquo;s published Town Road Projects list has nothing on Wimberly Road or Jenks Road. Every roadway and intersection improvement I documented was funded and built by an individual developer as a condition of approval. A roundabout at Green Level Church Road and Jenks Road has been raised for prioritization discussion, but it is not a funded capital project.</p>
+<p class="cr-src">Source: Town of Apex Town Road Projects and Completed Transportation Projects pages</p>
+<h4>One rezoning went against the plan</h4>
+<p>The Altera Heights PUD (24CZ11, about 13.6 acres) was recommended for denial by Planning staff, and unanimously by the Planning Board on May 12, 2025, because the Future Land Use Map designates the site commercial and office. Town Council approved a residential PUD by a 3 to 2 vote. A similar conflict is easy to imagine on the corridor&rsquo;s remaining parcels.</p>
+<p class="cr-src">Source: Town Council meeting agenda records; Council member public meeting summary, May 27, 2025</p>
+<h4>The trails and park are not yet connected to the new neighborhoods</h4>
+<p>The American Tobacco Trail runs through the corridor with two trailheads on Wimberly Road. The Apex West Greenway (1.07 miles) is planned to link several subdivisions to the Reedy Branch Greenway, the Beaver Creek Greenway and the trail. A Wimberly Road Park of nearly 50 acres, with a recreation center, is in the design phase of the capital plan. I could not verify how much of the corridor is connected as built.</p>
+<p class="cr-src">Source: Town of Apex Greenways and Capital Improvement Plan materials</p>
+<h4>The pipeline is bigger than I first counted</h4>
+<p>The Preserve at White Oak Creek (330 homes) and Sweetwater (414 homes) turned up in an archived edition of the Development Report. That raised my confirmed total from about 800 to about 1,300 or more. A 15.13-acre parcel on Wimberly Road is listed for sale, so another rezoning would not be a surprise.</p>
+<p class="cr-src">Source: Archived Apex Development Report edition; active real estate listing, Wimberly Road</p>
+<h2>The projects</h2>
+<div class="tw"><table class="t"><thead><tr><th>Project</th><th class=n>Homes</th><th class=n>Acres</th><th>Status</th><th>Notable condition</th></tr></thead><tbody><tr><td>Jenks and Wimberly Mixed Use PUD</td><td class=n>Not given</td><td class=n>14.68</td><td>Rezoned Mar 2020</td><td>Enabled Alderwood and a commercial parcel</td></tr><tr><td>Alderwood (ABODE)</td><td class=n>69</td><td class=n>9.72</td><td>Built 2024</td><td>Townhomes</td></tr><tr><td>The Park at Wimberly</td><td class=n>130</td><td class=n>43.52</td><td>Rezoned 2020, amended 2021</td><td>Minor collector stub; greenway connections</td></tr><tr><td>Courtyards on Wimberly</td><td class=n>51</td><td class=n>23.98</td><td>Approved Jan 2026</td><td>None noted</td></tr><tr><td>Altera Heights (24CZ11)</td><td class=n>280</td><td class=n>13.56</td><td>Rezoned 2025 (3 to 2 vote)</td><td>Staff and Planning Board recommended denial on Future Land Use Map grounds</td></tr><tr><td>The Preserve at White Oak Creek</td><td class=n>330</td><td class=n>133.02</td><td>Under construction</td><td>Largest single project on the corridor</td></tr><tr><td>Sweetwater (22CZ03 amendment)</td><td class=n>414</td><td class=n>165.69</td><td>Under construction</td><td>Includes a Town Center: about 230 apartments, 66,000 SF of retail and a 110-room hotel</td></tr><tr><td>Reams Grove (adjacent)</td><td class=n>70</td><td class=n>18.21</td><td>Approved 2021</td><td>Developer funded Green Level Church Rd / Jenks Rd signal and turn lanes</td></tr></tbody></table></div>
+<h2>Options staff could look at</h2>
+<ol class="cr-opts"><li><b>Require a completion trigger, not only construction, for stub streets in future rezonings.</b> The Park at Wimberly stub shows the tool works as designed, but it depends on another developer&rsquo;s timing. A trigger would turn connectivity on paper into connectivity on a schedule. This would be a UDO text amendment to Article 7 with no new funding.</li><li><b>Adopt a corridor connectivity map before the next rezoning.</b> One pipeline parcel is already listed and two large projects were only recently confirmed. A map built from existing approved conditions would give staff and Council a shared reference. It could be a technical addendum to the Advance Apex Transportation Plan.</li><li><b>Check that greenway easements are actually built at Certificate of Occupancy, not only at approval.</b> Several approved cul-de-sac-to-greenway links depend on each developer building its segment. A checkpoint at final plat or CO would prevent dedicated greenway stubs that never get built, consistent with UDO Sec. 7.5.</li><li><b>Revisit the Future Land Use Map for the remaining corridor parcels.</b> Altera Heights shows how a conflict plays out. Flagging the remaining mixed-designation parcels for the next map amendment cycle would raise any conflict before a contested rezoning.</li><li><b>Advance the Green Level Church Rd and Jenks Rd roundabout study, and add a cumulative access-point review.</b> More than a dozen approvals have each added access points onto NCDOT-maintained roads, with no corridor-level record of the combined effect. The study could be prioritized in the next capital plan cycle.</li></ol>
+<h2>What I could not confirm</h2>
+<p>Whether the stub and cul-de-sac pattern holds on every corridor project. How much of the greenway network has actually been built. Any traffic counts for either road.</p>
+<p>The Town has the tools for a connected network. What is missing is a way to sequence them and check that conditions set one project at a time add up to a working system. Altera Heights is the clearest case: the staff and Planning Board recommendation split from the Council decision on Future Land Use Map grounds.</p>
+</div>
+<div id="tab-nc55" class="tab">
+<h2>NC-55 corridor</h2>
+<p class="lead">A state highway turning from a suburban through-route into the spine of western Apex&rsquo;s commercial, employment and mixed-use growth.</p>
+<p class="by">By Kiaan Rana, June 2026. Desk research from public records. I did no field survey, traffic count or GIS analysis of my own.</p>
+<div class="cr-nums"><div><b>4.5 to 5 mi</b><span>study corridor, from Beaver Creek Commons Dr to Sunset Lake Rd and Technology Dr</span></div><div><b>1,126 acres</b><span>Veridea SD Plan Amendment, approved 1/13/2026, the largest single rezoning</span></div><div><b>2029</b><span>earliest widening construction, on the CSX bridge section; the main widening is 2031 to 2033</span></div><div><b>5</b><span>STIP projects touching the corridor, listed below</span></div></div>
+<h4>What is happening</h4>
+<p>NC-55 is becoming western Apex&rsquo;s main commercial, employment and mobility spine. The first two briefs covered residential growth outrunning a road (Green Level West) and street connectivity inside subdivisions (Wimberly and Jenks). This one covers a state highway changing its job.</p>
+<p>What stands out is the scale. The 1,126-acre Veridea Sustainable Development Plan Amendment, approved in January 2026, is larger than every other active rezoning case in western Apex combined. With the Sweetwater Town Center at the northern end, NC-55 now has two mixed-use anchors with a still-changing downtown stretch between them. The Town is already programming utility relocation, a substation upgrade, a pump station and a greenway crossing for this growth, even though NCDOT&rsquo;s widening project (U-2901) is not funded for construction until 2029 at the earliest.</p>
+<p>The central issue is sequencing. The Town is writing an NC-55 Corridor Plan through the Peak Plan 2055 process (Task Force set up in June 2025, preliminary recommendations reviewed in July 2026). It is not adopted yet, and private entitlements have kept moving.</p>
+<p>The study area runs about 4.5 to 5 miles through Apex&rsquo;s planning jurisdiction, from NC-55 and US-64 at Beaver Creek Commons Drive in the north to the NC-55 Business and Bypass split near Sunset Lake Road and Technology Drive in the south. No adopted document sets the final limits. Peak Plan 2055 is expected to.</p>
+<p>NC-55 runs from Durham through Research Triangle Park, along the western edges of Morrisville and Cary, through Apex, and south to Holly Springs and Fuquay-Varina. Inside Apex it is two different roads: an at-grade arterial (Williams Street) north of US-1 with driveways and signals, and a controlled-access Bypass south of town that was re-routed in 2019.</p>
+<p>NC-55 has driven Apex&rsquo;s growth since at least 1960. Change sped up after NC-540 opened into western Apex in 2012 and then sharply from 2023, when RXR bought Veridea and began building it out. Beaver Creek Commons and Crossings anchor the north end at NC-55 and US-64. Veridea anchors the south at NC-55 and US-1. Downtown&rsquo;s Williams Street segment sits between them.</p>
+<h4>NC-55 is now a regional spine</h4>
+<p>The size and location of current development, the Town&rsquo;s Comprehensive Plan RFQ naming NC-55 south of US-1 as a priority growth area, and CAMPO&rsquo;s Destination 2055 naming Veridea in its regional network assumptions all point the same way. Planning for NC-55 should treat it as a multi-use regional spine, not a suburban through-route.</p>
+<h4>Approvals are running ahead of the plan</h4>
+<p>There is no NC-55 overlay district. The Peak Plan 2055 corridor plan is in progress but not adopted. The Veridea amendment was approved without a Future Land Use Map amendment. The Town has a limited window to adopt corridor standards before most of the remaining developable land is entitled under general commercial zoning. I have not checked whether Veridea&rsquo;s designation was anticipated in the adopted 2045 Future Land Use Map.</p>
+<h4>Three kinds of road in five miles</h4>
+<p>NC-55 goes from a signalized at-grade arterial (Williams Street), to a planned Reduced Conflict Intersection &ldquo;superstreet,&rdquo; to a fully controlled-access Bypass. One design or access standard is unlikely to fit all of it.</p>
+<p class="cr-src">Source: NCDOT project HL-0007; the Bypass&amp;rsquo;s 2019 controlled-access designation</p>
+<h4>Access changes arrive years before added capacity</h4>
+<p>NCDOT&rsquo;s access-management overhaul (HL-0007) may start construction as early as winter 2027. The core widening (U-2901B and U-2901BA) is not funded until 2029 to 2033, and a pinch point at the CSX railroad bridge has forced it into separate sub-projects. For several years, driveways and turns will change without new lanes.</p>
+<p class="cr-src">Source: Town of Apex NCDOT Projects page (STIP schedule)</p>
+<h4>Mixed use is replacing single-use commercial</h4>
+<p>Sweetwater Town Center (230 apartments over 66,000 SF of retail, about 90% pre-leased as of 2023) and Veridea (under construction) each combine homes, shops, hotels and institutions in one master plan. Veridea&rsquo;s SD-CZ zoning allows about 8,000 homes and 3.5 million SF of commercial space.</p>
+<h4>The Town is paying ahead of the growth</h4>
+<p>Specific, dollar-quantified projects are tied to corridor growth: a $500,000 utility relocation, a $1.925 million substation upgrade, a $2.5 million electric expansion and the Big Branch 2 Pump Station. That habit has not yet reached walking, biking and public facilities to the same degree.</p>
+<h4>Neighbors are already responding</h4>
+<p>NC-55 links Apex to Cary, Morrisville, Durham and Holly Springs. According to Cary&rsquo;s own documentation, its Morrisville Parkway Extension and NC-540 interchange were designed to reduce congestion on NC-55, and Cary&rsquo;s Historic Carpenter Special Planning Area applies a much lower-intensity standard to its own segment. Corridor planning should be coordinated with CAMPO and the neighboring towns.</p>
+<h4>Jobs are the least certain part</h4>
+<p>Anchors are planned: a Wake Tech campus, NC Children&rsquo;s Hospital and Veridea&rsquo;s life-sciences space. ApiJect, an advanced-manufacturing company, chose Apex in January 2026. But I found no corridor-specific jobs count or jobs-to-housing ratio, so I cannot say whether employment is keeping up with homes and shops. I did not find a Census LEHD, commute-flow or other employment dataset for the corridor. Census LEHD and OnTheMap data would settle it.</p>
+<h2>Programmed NCDOT projects</h2>
+<div class="tw"><table class="t"><thead><tr><th>Project</th><th>STIP #</th><th>Scope</th><th>Schedule</th></tr></thead><tbody><tr><td>NC-55 (Williams St.) widening</td><td>U-2901B</td><td>Widen US-1 to Olive Chapel Rd. to multilane, curb-and-gutter</td><td>ROW 2029 to 2030, construction 2031 to 2033</td></tr><tr><td>NC-55 / CSX railroad bridge replacement</td><td>U-2901BA</td><td>Widening between S. Mason St. and S. Salem St.</td><td>ROW 2027 to 2028, construction 2029 to 2031</td></tr><tr><td>NC-55 / Williams St. / Tech Dr.</td><td>HL-0007</td><td>Convert to Reduced Conflict Intersection, add pedestrian facilities</td><td>Bid and award Oct 2026, construction 2027 to 2029</td></tr><tr><td>US-1 widening and NC-55 interchange</td><td>U-6066</td><td>Add lanes on US-1 between NC-55 and US-64</td><td>Preliminary engineering only, unfunded</td></tr><tr><td>Signal system upgrade</td><td>U-6117</td><td>New fiber, controllers and signals along the corridor</td><td>Construction begins 2028</td></tr></tbody></table></div>
+<h2>The big projects</h2>
+<div class="tw"><table class="t"><thead><tr><th>Project</th><th>Scale</th><th>Program</th><th>Zoning</th></tr></thead><tbody><tr><td>Veridea</td><td>About 1,100 to 1,200 acres</td><td>About 8,000 homes, 3.5M SF retail and hospitality, 12M SF industrial and office, a Wake Tech campus, a children's hospital</td><td>SD-CZ</td></tr><tr><td>Sweetwater Town Center</td><td>45 acres</td><td>230 apartments over 66,000 SF retail, Harris Teeter, Tempo by Hilton hotel</td><td>PUD-CZ</td></tr></tbody></table></div>
+<h2>Recent rezonings</h2>
+<div class="tw"><table class="t"><thead><tr><th>Case</th><th>Project</th><th class=n>Acres</th><th>2045 map amended?</th><th>Status</th></tr></thead><tbody><tr><td>25CZ18</td><td>Veridea SD Plan Amendment</td><td class=n>1,126.48</td><td>No</td><td>Approved 1/13/2026</td></tr><tr><td>25CZ15</td><td>Veridea West Village</td><td class=n>130.74</td><td>No</td><td>Approved 12/9/2025</td></tr><tr><td>25CZ09</td><td>Jessie Drive Industrial</td><td class=n>51.82</td><td>No</td><td>Approved 10/14/2025</td></tr><tr><td>24CZ19</td><td>New Hill Commons PUD</td><td class=n>55.3</td><td>No</td><td>Approved 5/27/2025</td></tr><tr><td>24CZ20</td><td>Hopson Gateway PUD</td><td class=n>58.54</td><td>Yes</td><td>Approved 12/8/2025</td></tr></tbody></table></div>
+<h2>Options staff could look at</h2>
+<ol class="cr-opts"><li><b>Finish and adopt the NC-55 Corridor Plan.</b> The corridor has no adopted planning framework while entitlements continue. Preliminary recommendations were reviewed in July 2026, so publishing draft recommendations for comment ahead of the next major rezoning cycle is possible.</li><li><b>Add a design and access-management overlay once the plan is adopted.</b> Development now falls under general PUD-CZ, SD-CZ, MEC-CZ and MORR provisions that were not written for this corridor. A UDO text amendment could set standards separately for each of the three road types.</li><li><b>Plan for the gap between access changes and added capacity.</b> A coordinated phasing review with NCDOT, plus interim signal timing and turn-lane changes through the capital plan, could cover the years when driveways change before lanes arrive.</li><li><b>Close walking and biking gaps in step with HL-0007.</b> Sidewalk coverage is incomplete, especially on the Bypass, and only one grade-separated crossing is planned. GoApex Route 1 and a proposed Destination 2055 transit route both depend on corridor access. The Beaver Creek Greenway crossing at Jaycee Park would be worth confirming.</li><li><b>Gather jobs and fiscal data for the corridor.</b> I found no corridor-specific employment density, jobs-to-housing balance or tax-base dataset. Wake County and Census LEHD data could fill the first two, and a fiscal-impact study tied to Veridea&rsquo;s phased build-out could cover the third.</li></ol>
+<h2>What I could not confirm</h2>
+<p>Traffic performance on the corridor, jobs and housing balance, and fiscal impact. I also did not check how the Veridea designation compares with the adopted 2045 Future Land Use Map.</p>
+<p>The Town&rsquo;s next round of commercial, employment and mixed-use growth is organizing around NC-55, which is why the corridor matters to the whole region. The best opening is timing. The plan is being written while private entitlements continue, and the sooner it is adopted, the more of the corridor it can still shape.</p>
+</div>
+</div></div></section>
+
+<script>
+function showTab(id, btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  document.querySelectorAll('.local-tabs .ntb').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  var c=document.getElementById('corridors');if(c)window.scrollTo({top:c.offsetTop-60,behavior:'instant'});
+}
+
+(function(){var bar=document.querySelectorAll('.rs-bar a');function on(){var y=window.scrollY+130,cur='evidence';['evidence','scores','methodology','corridors'].forEach(function(id){var e=document.getElementById(id);if(e&&e.offsetTop<=y)cur=id;});bar.forEach(function(a){a.classList.toggle('on',a.dataset.s===cur);});}window.addEventListener('scroll',on,{passive:true});on();})();
+</script>
+
+<footer class="wm-foot"><div class="in"><div><a class="wm-brand ft" href="index.html"><svg class="wm-mark" viewBox="-20 -40 1072 825" aria-hidden="true"><g transform="translate(0,745) scale(1,-1)"><path d="M206 0 11 745H179L326 121H281L436 745H596L751 121H706L853 745H1021L826 0H646L490 600H542L386 0Z" fill="#e0b66e"/><clipPath id="w"><path d="M206 0 11 745H179L326 121H281L436 745H596L751 121H706L853 745H1021L826 0H646L490 600H542L386 0Z"/></clipPath><polyline clip-path="url(#w)" points="95,760 296,30 516,720 736,30 937,760" fill="none" stroke="#14214f" stroke-width="40" stroke-dasharray="130 80"/></g></svg><span>Wake Mapped</span></a><p>An independent student project. Not affiliated with CAMPO, Wake County or any town. Claude wrote most of the code. I chose the data, then built and checked the model.</p></div><div class="wm-data"><b>Data from</b><a class="src" href="https://www.ncdot.gov" target="_blank" rel="noopener"><span><b>NCDOT</b><small>pedestrian and bicycle crash records</small></span></a><a class="src" href="https://maps.wake.gov" target="_blank" rel="noopener"><span><b>Wake County GIS</b><small>streets, parcels, parks and trails</small></span></a><a class="src" href="https://nces.ed.gov" target="_blank" rel="noopener"><span><b>NCES</b><small>school locations</small></span></a><a class="src" href="https://www.dpi.nc.gov" target="_blank" rel="noopener"><span><b>NC DPI</b><small>school test results and grades</small></span></a></div><div><b>Pages</b><br><a href="research.html">Research</a><br><a href="about.html">About</a><br><a href="privacy.html">Privacy</a><br><a href="terms.html">Terms</a></div></div></footer>
+</body></html>
