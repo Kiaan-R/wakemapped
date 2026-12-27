@@ -524,19 +524,22 @@ function streetLabel(name, cls, lat, lon) {
   else if (/service/.test(c)) kind = 'Service road';
   else if (/track/.test(c)) kind = 'Dirt track';
   else if (/path|foot|cycle|ped/.test(c)) kind = 'Path';
-  else if (/link/.test(c)) kind = 'Ramp';
+  else if (/link|ramp/.test(c)) kind = 'Ramp';
   else if (/primary|secondary|tertiary|trunk|motorway|collector|arterial/.test(c)) kind = c.replace(/\b\w/g, m => m.toUpperCase()) + ' road';
-  let near = null;
-  if (lat != null && typeof SEGMENTS !== 'undefined') {
-    let bd = 1e9;
-    for (let i = 0; i < SEGMENTS.length; i++) {
-      const g = SEGMENTS[i]; if (!g.n) continue;
-      const dy = (g.lat - lat) * 111000, dx = (g.lon - lon) * 111000 * Math.cos(lat * Math.PI / 180);
-      const d = dx * dx + dy * dy; if (d < bd) { bd = d; near = g.n; }
-    }
-    if (bd > 150 * 150) near = null;
+  // The county has no name for this one, so name it after the closest named road
+  let near = null, bd = Infinity;
+  const check = (n, la, lo) => {
+    const dy = (la - lat) * 111000, dx = (lo - lon) * 111000 * Math.cos(lat * Math.PI / 180);
+    const d = dx * dx + dy * dy; if (d < bd) { bd = d; near = n; }
+  };
+  if (lat != null) {
+    if (typeof lineLayer !== 'undefined') lineLayer.eachLayer(g => g.eachLayer(l => {
+      const n = l._f && l._f.name; if (n) l.getLatLngs().flat().forEach(ll => check(n, ll.lat, ll.lng));
+    }));
+    if (typeof SEGMENTS !== 'undefined') SEGMENTS.forEach(g => { if (g.n) check(g.n, g.lat, g.lon); });
   }
-  return kind + (near ? ' near ' + near : ' (no name in county data)');
+  if (bd > 800 * 800) near = null;
+  return near ? kind + ' near ' + near : 'Unnamed ' + kind.toLowerCase();
 }
 function showDetail(s) {
   const el = document.getElementById('detail');
