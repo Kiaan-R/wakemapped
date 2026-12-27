@@ -1,0 +1,323 @@
+{
+ "generated_from": "evaluation/county_eval.py, run 2026-11-22; scores reproduced exactly on 2026-12-14 with reproduce_wake_scores.py",
+ "data": {
+  "street_segments": 74148,
+  "crashes": 6521,
+  "crashes_matched_to_a_street_within_40m": 6456,
+  "crash_years": "2007-2025",
+  "crash_source": "NCDOT non-motorist (pedestrian and bicycle) crash records, Wake County",
+  "street_source": "Wake County street centerlines (maps.wake.gov Transportation layer), pulled 2026-11-22",
+  "intersection_points": 36000
+ },
+ "model": {
+  "type": "random forest classifier (scikit-learn)",
+  "settings": {
+   "n_estimators": 200,
+   "min_samples_leaf": 20,
+   "max_features": "sqrt",
+   "max_depth": 10,
+   "class_weight": "balanced",
+   "random_state": 0
+  },
+  "features": [
+   "speed limit",
+   "road class (one column per class)",
+   "one-way",
+   "state road",
+   "segment length (capped at 1000 m)",
+   "intersections within 150 m",
+   "street density within 300 m"
+  ],
+  "target": "segment had at least one matched pedestrian or bicycle crash, 2007-2025",
+  "scoring": "5-fold out-of-fold probability, so no segment is scored by a model that saw its own label; converted to a percentile rank among all 74,148 segments (round(rank/n*100))"
+ },
+ "forecast_test_labels_through_2022": {
+  "segments_with_new_crash_2023_2025": 976,
+  "share_of_new_crash_segments_in_top_share_of_streets": [
+   {
+    "model": "Random forest, road features only",
+    "top1": 0.108,
+    "sd1": 0.0,
+    "top5": 0.327,
+    "sd5": 0.0,
+    "top10": 0.491,
+    "sd10": 0.0,
+    "top20": 0.663,
+    "sd20": 0.0
+   },
+   {
+    "model": "Random forest plus crash history",
+    "top1": 0.208,
+    "sd1": 0.0,
+    "top5": 0.453,
+    "sd5": 0.0,
+    "top10": 0.605,
+    "sd10": 0.0,
+    "top20": 0.757,
+    "sd20": 0.0
+   },
+   {
+    "model": "Past crashes within 300 m (incl. segment)",
+    "top1": 0.154,
+    "sd1": 0.001,
+    "top5": 0.414,
+    "sd5": 0.001,
+    "top10": 0.532,
+    "sd10": 0.001,
+    "top20": 0.673,
+    "sd20": 0.004
+   },
+   {
+    "model": "Past crashes on the segment",
+    "top1": 0.221,
+    "sd1": 0.004,
+    "top5": 0.445,
+    "sd5": 0.001,
+    "top10": 0.474,
+    "sd10": 0.006,
+    "top20": 0.534,
+    "sd20": 0.008
+   },
+   {
+    "model": "Road class crash rate",
+    "top1": 0.053,
+    "sd1": 0.004,
+    "top5": 0.166,
+    "sd5": 0.001,
+    "top10": 0.216,
+    "sd10": 0.007,
+    "top20": 0.322,
+    "sd20": 0.011
+   },
+   {
+    "model": "Speed limit",
+    "top1": 0.018,
+    "sd1": 0.001,
+    "top5": 0.094,
+    "sd5": 0.006,
+    "top10": 0.204,
+    "sd10": 0.009,
+    "top20": 0.407,
+    "sd20": 0.005
+   }
+  ],
+  "note": "Share of the 976 segments with a new crash in 2023 to 2025 that each method placed in its top 1, 5, 10 and 20 percent of streets, averaged over 200 random tie-breaks (sd values show the spread)."
+ },
+ "temporal_holdout_tables_from_evaluation": {
+  "labels_through_2021": [
+   {
+    "Model": "Random Forest, structural only",
+    "ROC-AUC all segments (95% CI)": "0.817 (0.804 to 0.828)",
+    "Top 10% capture": "49%",
+    "AUC on segments with NO prior crash": "0.781"
+   },
+   {
+    "Model": "Logistic regression, structural only",
+    "ROC-AUC all segments (95% CI)": "0.786 (0.773 to 0.798)",
+    "Top 10% capture": "41%",
+    "AUC on segments with NO prior crash": "0.755"
+   },
+   {
+    "Model": "Random Forest + crash history",
+    "ROC-AUC all segments (95% CI)": "0.854 (0.843 to 0.865)",
+    "Top 10% capture": "58%",
+    "AUC on segments with NO prior crash": "0.788"
+   },
+   {
+    "Model": "Baseline: road-class crash rate",
+    "ROC-AUC all segments (95% CI)": "0.624 (0.612 to 0.634)",
+    "Top 10% capture": "28%",
+    "AUC on segments with NO prior crash": "0.603"
+   },
+   {
+    "Model": "Baseline: speed limit",
+    "ROC-AUC all segments (95% CI)": "0.665 (0.648 to 0.679)",
+    "Top 10% capture": "22%",
+    "AUC on segments with NO prior crash": "0.656"
+   },
+   {
+    "Model": "Baseline: past crashes on segment",
+    "ROC-AUC all segments (95% CI)": "0.691 (0.674 to 0.704)",
+    "Top 10% capture": "48%",
+    "AUC on segments with NO prior crash": "nan"
+   },
+   {
+    "Model": "Baseline: past crashes within 300 m (incl. segment)",
+    "ROC-AUC all segments (95% CI)": "0.786 (0.775 to 0.800)",
+    "Top 10% capture": "51%",
+    "AUC on segments with NO prior crash": "0.689"
+   }
+  ],
+  "labels_through_2022": [
+   {
+    "Model": "Random Forest, structural only",
+    "ROC-AUC all segments (95% CI)": "0.813 (0.801 to 0.828)",
+    "Top 10% capture": "49%",
+    "AUC on segments with NO prior crash": "0.773"
+   },
+   {
+    "Model": "Logistic regression, structural only",
+    "ROC-AUC all segments (95% CI)": "0.782 (0.769 to 0.794)",
+    "Top 10% capture": "40%",
+    "AUC on segments with NO prior crash": "0.746"
+   },
+   {
+    "Model": "Random Forest + crash history",
+    "ROC-AUC all segments (95% CI)": "0.853 (0.840 to 0.865)",
+    "Top 10% capture": "60%",
+    "AUC on segments with NO prior crash": "0.778"
+   },
+   {
+    "Model": "Baseline: road-class crash rate",
+    "ROC-AUC all segments (95% CI)": "0.621 (0.607 to 0.634)",
+    "Top 10% capture": "28%",
+    "AUC on segments with NO prior crash": "0.602"
+   },
+   {
+    "Model": "Baseline: speed limit",
+    "ROC-AUC all segments (95% CI)": "0.655 (0.640 to 0.672)",
+    "Top 10% capture": "20%",
+    "AUC on segments with NO prior crash": "0.638"
+   },
+   {
+    "Model": "Baseline: past crashes on segment",
+    "ROC-AUC all segments (95% CI)": "0.704 (0.688 to 0.721)",
+    "Top 10% capture": "50%",
+    "AUC on segments with NO prior crash": "nan"
+   },
+   {
+    "Model": "Baseline: past crashes within 300 m (incl. segment)",
+    "ROC-AUC all segments (95% CI)": "0.796 (0.781 to 0.810)",
+    "Top 10% capture": "53%",
+    "AUC on segments with NO prior crash": "0.696"
+   }
+  ]
+ },
+ "leave_one_municipality_out": [
+  {
+   "Held-out (CORP code)": "RA",
+   "Segments": "23683",
+   "With crash": "2503",
+   "RF AUC": "0.729",
+   "LR AUC": "0.718",
+   "Road-class baseline AUC": "0.539"
+  },
+  {
+   "Held-out (CORP code)": "WC",
+   "Segments": "18895",
+   "With crash": "618",
+   "RF AUC": "0.696",
+   "LR AUC": "0.761",
+   "Road-class baseline AUC": "0.643"
+  },
+  {
+   "Held-out (CORP code)": "CA",
+   "Segments": "9352",
+   "With crash": "445",
+   "RF AUC": "0.758",
+   "LR AUC": "0.743",
+   "Road-class baseline AUC": "0.529"
+  },
+  {
+   "Held-out (CORP code)": "AP",
+   "Segments": "4543",
+   "With crash": "129",
+   "RF AUC": "0.751",
+   "LR AUC": "0.730",
+   "Road-class baseline AUC": "0.578"
+  },
+  {
+   "Held-out (CORP code)": "FV",
+   "Segments": "2928",
+   "With crash": "83",
+   "RF AUC": "0.828",
+   "LR AUC": "0.795",
+   "Road-class baseline AUC": "0.667"
+  },
+  {
+   "Held-out (CORP code)": "HS",
+   "Segments": "2599",
+   "With crash": "67",
+   "RF AUC": "0.755",
+   "LR AUC": "0.782",
+   "Road-class baseline AUC": "0.538"
+  },
+  {
+   "Held-out (CORP code)": "GR",
+   "Segments": "2522",
+   "With crash": "124",
+   "RF AUC": "0.807",
+   "LR AUC": "0.784",
+   "Road-class baseline AUC": "0.588"
+  },
+  {
+   "Held-out (CORP code)": "KD",
+   "Segments": "1570",
+   "With crash": "38",
+   "RF AUC": "0.792",
+   "LR AUC": "0.774",
+   "Road-class baseline AUC": "0.632"
+  },
+  {
+   "Held-out (CORP code)": "MV",
+   "Segments": "1262",
+   "With crash": "52",
+   "RF AUC": "0.791",
+   "LR AUC": "0.771",
+   "Road-class baseline AUC": "0.529"
+  }
+ ],
+ "ranking_vs_history": [
+  {
+   "band": "Top 1%",
+   "segments": 1113,
+   "with_crash": 401,
+   "share_with_crash": 0.36,
+   "crashes": 984
+  },
+  {
+   "band": "Top 1% to 5%",
+   "segments": 2966,
+   "with_crash": 721,
+   "share_with_crash": 0.243,
+   "crashes": 1261
+  },
+  {
+   "band": "Top 5% to 10%",
+   "segments": 3707,
+   "with_crash": 621,
+   "share_with_crash": 0.168,
+   "crashes": 996
+  },
+  {
+   "band": "Top 10% to 25%",
+   "segments": 11122,
+   "with_crash": 1001,
+   "share_with_crash": 0.09,
+   "crashes": 1415
+  },
+  {
+   "band": "Bottom 75%",
+   "segments": 55240,
+   "with_crash": 1401,
+   "share_with_crash": 0.025,
+   "crashes": 1800
+  }
+ ],
+ "feature_importance_full_fit": {
+  "speed limit": 0.259,
+  "road class": 0.273,
+  "segment length": 0.199,
+  "intersections within 150 m": 0.044,
+  "street density within 300 m": 0.092,
+  "one-way": 0.063,
+  "state road": 0.07
+ },
+ "notes": [
+  "Scores are rankings, not probabilities.",
+  "Crash matching is nearest street within 40 m (about 99% match).",
+  "Forecast test splits segments at random into 5 folds; the road features carry no location or label information.",
+  "Not reviewed by an engineering or planning agency.",
+  "Top-10% capture for road class and past crashes on the segment in the evaluation tables is one arbitrary tie-break (28% and 50%). The averaged values are 22% and 47%."
+ ]
+}

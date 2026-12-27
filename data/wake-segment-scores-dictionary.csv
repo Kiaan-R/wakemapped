@@ -1,0 +1,17 @@
+column,meaning,source,unit
+objectid,"Wake County street centerline OBJECTID as of the 2026-11-22 download. Can change when the county republishes its layer, so prefer street_id for joins.",Wake County GIS,integer
+street_id,Wake County STREET_ID for the centerline record.,Wake County GIS,integer
+street_name,Street name from the county file (LABELNAME). Blank for unnamed segments.,Wake County GIS,text
+jurisdiction_code,"County CORP code. RA Raleigh, CA Cary, AP Apex, FV Fuquay-Varina, HS Holly Springs, GR Garner, KD Knightdale, MV Morrisville, WF Wake Forest, RO Rolesville, WC unincorporated Wake.",Wake County GIS,text
+road_class,"County road class code (CLASSNAME), for example CITY, LOCAL, STATE, NCHWY, USHWY, INT, RAMP. Used by the model as one column per class.",Wake County GIS,text
+speed_limit_mph,Posted speed (SPEED). Missing values set to 25 before modeling.,Wake County GIS,mph
+one_way,"1 if the county marks the segment as anything other than two-way (ONE_WAY not BI), else 0.",Wake County GIS,0 or 1
+state_road,"1 if STATEROAD is greater than 0 (state-maintained), else 0.",Wake County GIS,0 or 1
+length_m,Segment length. The model caps this at 1000 m.,Wake County GIS,meters
+intersections_within_150m,"Count of intersection points within 150 m of the segment midpoint (from a list of about 36,000 intersection points).","Wake County GIS, computed",count
+street_density_within_300m,"Count of street segment midpoints within 300 m of the segment midpoint, including itself.","Wake County GIS, computed",count
+risk_percentile,"Published score. Percentile rank (0 to 100) of the out-of-fold random forest probability among all 74,148 segments. 99 means above 99% of Wake segments. A ranking, not a probability.",Computed,0 to 100
+risk_rank,"1 is the highest-scoring segment, 74,148 the lowest. Ties share the lower rank number.",Computed,integer
+crashes_matched_2007_2025,Pedestrian and bicycle crashes whose nearest street segment (within 40 m) is this one. Crashes at intersections often attach to the cross street. Not used as an input.,"NCDOT, computed",count
+mid_lat,Latitude of the segment midpoint.,Wake County GIS,degrees
+mid_lon,Longitude of the segment midpoint.,Wake County GIS,degrees
